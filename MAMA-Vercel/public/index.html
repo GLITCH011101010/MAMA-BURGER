@@ -1,0 +1,225 @@
+<!doctype html>
+<html dir="rtl" lang="ar-EG">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ماما برجر | MAMA • بورسعيد</title>
+<meta name="description" content="برجرك على مزاجك في ماما برجر بورسعيد. اختار من منيو البرجر أو ركّبه بنفسك، وشوف كل أنواع الفرايز بالأسعار.">
+<meta name="theme-color" content="#ffb719">
+<script src="/start-theme.js"></script>
+<link rel="icon" href="assets/mama.jpg">
+<link rel="preload" href="assets/hero.webp" imagesrcset="assets/hero-mobile.webp 760w, assets/hero.webp 1254w" imagesizes="(max-width:760px) min(82vw, 400px), min(44vw, 675px)" as="image" fetchpriority="high">
+<link rel="preload" href="assets/alexandria.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="order.css">
+<link rel="stylesheet" href="composer.css">
+<link rel="stylesheet" href="night.css">
+<script defer src="/api/mama?route=catalog"></script>
+<script defer src="menu.js"></script>
+<script defer src="tickets.js"></script>
+<script defer src="ticket-ui.js"></script>
+<script defer src="english.js"></script>
+<script defer src="app.js"></script>
+<script defer src="builder.js"></script>
+<link rel="stylesheet" href="checkout.css">
+<link rel="stylesheet" href="english.css">
+<link rel="stylesheet" href="preferences.css">
+<script defer src="checkout.js"></script>
+<script defer src="preferences.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="logo" viewBox="0 -8 580 478">
+<g fill="none" stroke="currentColor" stroke-width="19">
+<path d="M245 65a46 46 0 1 1 90 0M290 346L193 249a122 122 0 1 1 194 0Z"/>
+<path d="M196 252V193q0-49 43-77a100 95 0 0 0 103 0q42 27 42 77v62M221 196h47m43 0h47M248 254q44 51 84 0"/>
+<path stroke-width="15" d="M244 409L164 441V269L290 395L416 269V441L335 409M164 320L290 445L416 320"/>
+</g>
+</symbol>
+<symbol id="word" viewBox="0 0 564 215">
+<path fill="currentColor" fill-rule="evenodd" d="M5 6L78 122 111 53H144V184H108V115L70 185 36 118V184H5ZM155 184L199 53H239L282 184H246L239 163H199L192 184ZM206 136H232L219 95ZM292 53H326L358 122 389 53H423V184H388V115L357 183 326 116V184H292ZM435 184L478 53H513L562 215 521 164H479L470 184ZM486 136H513L499 94Z"/>
+<circle cx="534" cy="62" r="9" fill="none" stroke="currentColor" stroke-width="2"/><text x="534" y="67" fill="currentColor" text-anchor="middle" style="font: bold 13px Arial">R</text>
+</symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14.7A9.4 9.4 0 0 1 9.3 3.2a9.2 9.2 0 1 0 11.5 11.5Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 1.7v2.1M12 20.2v2.1M1.7 12h2.1M20.2 12h2.1M4.7 4.7l1.5 1.5m11.6 11.6 1.5 1.5M4.7 19.3l1.5-1.5M17.8 6.2l1.5-1.5"/></symbol>
+<symbol id="chips" viewBox="0 0 24 24"><path d="m4 10 2 11h12l2-11q-8 4-16 0ZM6 10.8 4 4l3.5-1 2 8.4M10 11.6V2h4v10M14.5 11.5 17 4l3 1-1.5 5.6"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M5 7h14l1.6 13a1 1 0 0 1-1 1H4.4a1 1 0 0 1-1-1ZM8 9V6a4 4 0 1 1 8 0v3"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="layer" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5-10-5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="bunicon" viewBox="0 0 24 24"><path d="M2 10C2 1 22 1 22 10ZM2 17H22Q22 21 18 21H6Q2 21 2 17ZM2 13.5h3q1-2 4 0t4 0h9M8 7.5h.1m4-1.1h.1M16 8h.1"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 9l2 .4M6 13l2 .4M18 9l-2 .4m2 3.6-2 .4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 6 6 10-12"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 2 8"/></symbol>
+
+<symbol id="phone" viewBox="0 0 24 24"><path d="m4 3 4-1 3 6-3 2q2 4 6 6l2-3 6 3-1 4C15 27-3 9 4 3Z"/></symbol>
+<symbol id="bin" viewBox="0 0 24 24"><path d="m5 6 1 15h12l1-15M3 6h18M9 6V3h6v3M10 10v7m4-7v7"/></symbol>
+<symbol id="ticket" viewBox="0 0 24 24"><path d="M5 3l2.4 2 2.2-2 2.4 2 2.4-2 2.2 2L19 3v18l-2.4-2-2.2 2-2.4-2-2.4 2-2.2-2L5 21Z"/><path d="M9 10h6m-6 4h4"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="table" viewBox="0 0 24 24"><path d="M6 3v6m-3-6v5a3 3 0 0 0 6 0V3M6 11v10m13 0V3c-4 3-5 6-5 11h5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></symbol>
+</defs>
+</svg>
+<header id="header">
+ <div class="wrap headrow">
+ <div class="brandDock">
+ <a href="#home" class="brand" aria-label="ماما برجر الرئيسية">
+ <svg viewBox="0 0 858 294" aria-hidden="true" dir="ltr"><use href="#logo" x="-94" width="356" height="294"/><use href="#word" x="203" y="22" width="653" height="249"/></svg>
+ </a>
+ </div>
+ <nav id="nav" aria-label="القائمة الرئيسية">
+ <a href="#home" class="current">الرئيسية</a>
+ <a href="#menu">البرجر</a>
+ <a href="#fries">الفرايز</a>
+ <button data-build>من الصفر</button>
+ <a href="#contact">تواصل معانا</a>
+ </nav>
+ <div class="actions">
+ <div class="utilities">
+ <button type="button" id="openPrefs" aria-haspopup="dialog" aria-controls="preferences" title="إعدادات المنيو" aria-label="إعدادات المنيو"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
+ <button id="themeToggle" type="button" aria-label="الوضع الليلي" aria-pressed="false" title="تفعيل الوضع الليلي">
+ <svg class="ico moon" aria-hidden="true"><use href="#moon"/></svg><svg class="ico sun" aria-hidden="true"><use href="#sun"/></svg>
+ </button>
+ </div>
+ <div class="bagDock"><button class="bagBtn pill black" data-cart><svg class="ico" aria-hidden="true"><use href="#bag"/></svg><span>السلة</span><b id="count">0</b></button></div>
+ <button class="mobileMenu" aria-label="فتح القائمة" aria-expanded="false" aria-controls="nav"><svg class="ico"><use href="#bars"/></svg></button>
+ </div>
+ </div>
+</header>
+<main>
+ <section class="hero noise" id="home">
+ <div class="wrap heroRow">
+ <div class="intro">
+ <div class="heroMark" aria-hidden="true"></div>
+ <div class="pitch">
+ <h1>برجرك <span>على مزاجك</span></h1>
+ <div class="ctas">
+ <button class="pill black" data-build><svg class="ico"><use href="#layer"/></svg>ركّبه من الصفر</button>
+ <a class="pill outline" href="#menu"><svg class="ico"><use href="#book"/></svg>اختار من المنيو</a>
+ </div>
+ <p id="browseNotice" role="status" hidden></p>
+ </div>
+ </div>
+ <button class="food" data-build aria-label="ابدأ تركيب برجرك">
+ <span class="shade"></span><span class="dust"></span>
+ <img src="assets/hero.webp" srcset="assets/hero-mobile.webp 760w, assets/hero.webp 1254w" sizes="(max-width:760px) min(82vw, 400px), min(44vw, 675px)" class="heroBurger" alt="برجر ماما بقطعتين سماش وجبنة ومخلل وبصل مكرمل" fetchpriority="high">
+ <img class="float coin" alt="" src="assets/coin.webp">
+ <img class="float leaf" alt="" src="assets/leaf.webp">
+ <img class="float fry" alt="" src="assets/fry.webp">
+ <img class="float fry2" alt="" src="assets/fry2.webp">
+ <svg class="stamp" viewBox="0 0 160 160" aria-hidden="true" dir="ltr">
+ <path class="scallop" fill="currentColor"/>
+ <defs><path id="curve" d="M 22,83 A 58,58 0 0,1 138,83"/><path id="lower" d="M 15,82 A 65,65 0 0,0 145,82"/></defs>
+ <g fill="#ffca35" font-family="Block,Arial" text-anchor="middle" font-size="17" letter-spacing=".5">
+ <text><textPath href="#curve" startOffset="50%">NO BURGER</textPath></text>
+ <text font-size="18" letter-spacing="1.7"><textPath href="#lower" startOffset="50%">NO LIFE</textPath></text>
+ <path d="m20 80 2 5 6 .4-4.5 3.5 1.5 6-5-3-5 3 1.5-6-4.5-3.5 6-.4zM140 80l2 5 6 .4-4.5 3.5 1.5 6-5-3-5 3 1.5-6-4.5-3.5 6-.4z"/>
+ </g>
+ <g stroke="#ffca35" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round" fill="none">
+ <path d="M41 74C41 29 119 29 119 74ZM44 100H116Q114 116 102 116H58Q45 116 44 100ZM43 90Q38 90 39 84T51 80L71 81 83 90 93 81H116Q126 82 119 91Q114 96 108 92T96 93Q90 98 84 95T71 94T57 94T43 90Z"/>
+ <path d="M64 58v5m31-5v5m-22-2q7 11 14 0"/>
+ </g></svg>
+ </button>
+ </div>
+ </section>
+ <div class="tape" aria-hidden="true" dir="ltr"><div></div></div>
+ <section id="menu" class="menu wrap" aria-labelledby="burgerTitle">
+ <div class="menuHead">
+ <div class="sectionTitle"><h2 id="burgerTitle">منيو البرجر</h2>
+ <a class="inline shortcut" href="#fries"><svg class="ico" aria-hidden="true"><use href="#chips"/></svg>الفرايز</a></div>
+ <div class="filters" role="group" aria-label="فلترة البرجر"></div></div>
+ <div id="products" class="productGrid"></div>
+ </section>
+ <section id="fries" class="friesMenu noise" aria-labelledby="friesTitle">
+ <div class="menu wrap">
+ <div class="sectionTitle"><h2 id="friesTitle">منيو الفرايز</h2>
+ <a class="inline shortcut" href="#menu"><svg class="ico" aria-hidden="true"><use href="#bunicon"/></svg>البرجر</a></div>
+ <div id="friesProducts" class="productGrid"></div>
+ </div>
+ </section>
+</main>
+<footer id="contact">
+ <div class="wrap contactWrap">
+  <div class="contactGrid">
+   <div class="contactIdentity">
+    <a href="#home" aria-label="ماما برجر" class="footBrand"><svg viewBox="0 0 858 294" aria-hidden="true" dir="ltr"><use href="#logo" x="-94" width="356" height="294"/><use href="#word" x="203" y="22" width="653" height="249"/></svg></a>
+    <p data-en="A story worth sharing with the world.">ماما قصة لازم تلف العالم</p>
+   </div>
+   <div class="visit">
+    <h3 data-en="Find us in Port Said">هتلاقينا في بورسعيد</h3>
+    <p data-en="Tarh El Bahr St, El Garage Mall, opposite the Security Directorate">شارع طرح البحر، مول الجراج، أمام مديرية الأمن</p>
+    <a class="inline mapLink" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=ماما+برجر+مول+الجراج+طرح+البحر+بورسعيد"><svg class="ico" aria-hidden="true"><use href="#pin"/></svg><span data-en="Get directions">افتح الخريطة</span></a>
+   </div>
+   <div class="reach">
+    <h3 data-en="Get in touch">تواصل معانا</h3>
+    <a class="inline callLink" href="tel:01200930825"><svg class="ico" aria-hidden="true"><use href="#phone"/></svg><bdi dir="ltr">012 0093 0825</bdi></a>
+   </div>
+  </div>
+  <div class="socialRow">
+   <div class="social" aria-label="تابع ماما برجر">
+ <a class="ig" href="https://www.instagram.com/mama.eg.30/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.4"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.7" cy="6.3" r="1.28" stroke="none" fill="currentColor"/></svg></span>Instagram</a>
+ <a class="tt" href="https://www.tiktok.com/@mama.eg.30" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.1 2h3.6c.35 3.13 2.26 5.04 5.27 5.32v3.62a9.5 9.5 0 0 1-5.27-1.76v6.34a6.9 6.9 0 1 1-6.04-6.86v3.76a3.24 3.24 0 1 0 2.44 3.1Z"/></svg></span>TikTok</a>
+ <a class="fb" href="https://www.facebook.com/bike.mama.eg/directory_intro" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.8 23V14.2h3.1l.52-3.7h-3.6V8.15c0-1.12.4-1.97 2.05-1.97h1.81V2.83c-.68-.11-1.81-.23-3.1-.23-3.22 0-5.34 1.95-5.34 5.33v2.57H7.1v3.7h3.14V23Z"/></svg></span>Facebook</a>
+ </div>
+   <a href="#home" class="toTop inline"><span data-en="Back to top">أول الصفحة</span><svg class="ico" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a>
+  </div>
+  <div class="byline" dir="ltr">
+   <a href="https://www.instagram.com/glit.____.ch/" target="_blank" rel="noopener noreferrer" aria-label="Made By Glitch · @glit.____.ch">
+    <img src="assets/glitch.webp" width="24" height="24" loading="lazy" decoding="async" alt="">
+    <span>Made By <b>Glitch</b></span><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/></svg><span>@glit.____.ch</span>
+   </a>
+  </div>
+ </div>
+</footer>
+<dialog id="preferences" aria-labelledby="preferencesTitle">
+ <div class="preferencesWrap">
+  <div class="prefHead">
+   <h2 id="preferencesTitle" data-en="Menu settings">إعدادات المنيو</h2>
+   <button type="button" class="round" data-close aria-label="إغلاق"><svg class="ico" aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <fieldset data-pref="lang">
+   <legend data-en="Language">اللغة</legend>
+   <div dir="rtl"><button lang="ar" data-value="ar">العربية</button><button lang="en" data-value="en">English</button></div>
+  </fieldset>
+  <fieldset data-pref="size">
+   <legend data-en="Text size">حجم الخط</legend>
+   <div><button data-value="small" data-en="Small">صغير</button><button data-value="normal" data-en="Default">عادي</button><button data-value="large" data-en="Large">كبير</button></div>
+  </fieldset>
+  <fieldset data-pref="theme">
+   <legend data-en="Appearance">المظهر</legend>
+   <div><button data-value="light" data-en="Light">نهاري</button><button data-value="dark" data-en="Dark">ليلي</button><button data-value="auto" data-en="System">حسب الجهاز</button></div>
+  </fieldset>
+  <fieldset data-pref="motion">
+   <legend data-en="Motion">الحركة</legend>
+   <div><button data-value="auto" data-en="System">حسب الجهاز</button><button data-value="off" data-en="Reduced">حركة أقل</button></div>
+  </fieldset>
+  <div class="prefEnd">
+   <button type="button" id="restorePrefs" data-en="Reset defaults">رجوع للافتراضي</button>
+   <button type="button" class="pill black" data-close data-en="Done">تم</button>
+  </div>
+  <p id="prefError" role="status" hidden></p>
+ </div>
+</dialog>
+<dialog id="studio" aria-label="ركّب برجرك">
+ <div class="studioShell">
+ <div class="stage noise">
+ <div class="stageTools"><button data-close class="round" aria-label="إغلاق"><svg class="ico"><use href="#close"/></svg></button><div id="viewTools"></div></div>
+ <div id="scene"><img class="slate" src="assets/plate.webp" alt=""><div id="stack"></div><button id="startBun" data-bread aria-label="حط العيش على الطبق"><img src="assets/bun.webp" alt="">ضيف العيش</button></div>
+ <div id="hint" role="status" aria-live="polite"></div>
+ </div>
+ <div class="panel">
+ <div id="buildHead"></div><div class="tabs" role="group" aria-label="اختار المكونات"></div>
+ <div id="choices"></div>
+ <div id="buildFoot"></div>
+ </div>
+ </div>
+</dialog>
+<dialog id="show" aria-label="اختار الفرايز"></dialog>
+<dialog id="cart" aria-label="سلة الطلبات"></dialog>
+<button id="myTickets" hidden data-history></button>
+<div id="toast" role="status"></div>
+</body></html>

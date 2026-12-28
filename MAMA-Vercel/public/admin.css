@@ -1,0 +1,63 @@
+body{min-height:100svh;background:#f8f6ef;color:#1c1914}
+.desk{width:min(92%,1340px);margin:auto}
+.adminBar{background:#ffbb19;border-bottom:1px solid #df9d19}
+.adminBar .desk,.identity,.shift,.controls,.tabsAdmin,.search{display:flex;align-items:center;gap:20px}
+.adminBar .desk{height:84px}
+.identity{margin-inline-end:auto;font-weight:850}
+.identity svg{width:142px;display:block}
+.identity span{border-inline-start:1px solid #38210652;padding-inline-start:20px}
+.adminBar a{font-weight:660;font-size:.92rem}
+.shift,.controls{justify-content:space-between;flex-wrap:wrap}
+.shift{margin:36px 0 12px}
+.shift h1{font-size:clamp(1.9rem,4vw,2.75rem);font-weight:860}
+#signal{display:flex;align-items:center;gap:8px;font-size:.98rem;font-weight:650;margin-top:12px}
+#signal:before{content:"";display:block;width:11px;height:11px;border-radius:100%;background:#c64b31}
+#signal.online:before{background:#217c49}
+#guide,#refreshed,.meta,.noOrders p,.row p{font-size:.92rem;color:#635b50;line-height:1.9}
+#refreshed{text-align:center;padding:20px 0 30px}
+#problem:not(:empty){padding:14px;color:#7a2c16;background:#ffe3cf;border-radius:14px;margin-top:16px}
+.controls{margin:26px 0 20px;border-block:1px solid #e1dcd0;padding-block:17px;gap:12px}
+.tabsAdmin{overflow:auto;gap:6px;scrollbar-width:thin}
+.tabsAdmin button{flex:none;padding:13px 16px;border-radius:26px;font-weight:660;font-size:.93rem}
+.tabsAdmin [aria-pressed=true]{background:#1c1914;color:white}
+.search,input{border:1px solid #ddd7ca;border-radius:12px;padding:12px;background:#fff;font:inherit;width:100%;min-width:0}
+.search{border-radius:30px;width:190px;gap:9px}
+.search input{border:none;padding:0}
+.search input:focus{outline:none}
+.search:focus-within{outline:2px solid #c18000}
+#queue{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+.order,.noOrders{background:white;border-radius:20px;padding:22px;border:1px solid #e8e1d6;box-shadow:0 5px 14px #2d1b0606}
+.order{max-width:530px;min-width:0}
+.noOrders{padding:68px 16px;text-align:center;border-style:dashed}
+.noOrders .ico{font-size:2.9rem;stroke-width:1.4;color:#ae7b15}
+.noOrders h2{font-size:1.45rem;margin:14px 0 8px}
+.head bdi{font:2.5rem/1 Tall,sans-serif}
+.stageName{padding:9px 13px;border-radius:18px;font-size:.875rem;font-weight:680;background:#f0eee8}
+.pending{background:#ffe7a4}
+.approved{background:#dceafa}
+.ready{background:#d3f2d8}
+.rejected{background:#ffe2d7}
+.meta{margin:9px 0 16px;font-size:.88rem}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:15px 0;border-top:1px dashed var(--line);line-height:1.6}
+.row>b{color:#794401;background:#fff1cd;padding:0 5px;border-radius:6px}
+.row bdi{font-size:.86rem;font-weight:700;max-width:94px}
+.row p{margin-top:4px;font-size:.87rem}
+.memo{padding:10px;background:#fff2cf;border-radius:9px;overflow-wrap:anywhere;line-height:1.8;margin-bottom:10px}
+.total{border-top:1px solid var(--line);padding:14px 0 0;font-size:1.06rem}
+.actionsAdmin{margin-top:16px;gap:16px}
+.actionsAdmin .black{flex:1;min-height:48px;font-size:.95rem;padding-inline:13px;background:var(--gold);color:var(--ink)}
+.reject{color:#992b14;font-weight:700;padding-inline:6px}
+label{display:block;font-size:.875rem;font-weight:600;margin:10px 0}
+label input{margin-top:8px}
+#reject{max-width:min(90%,420px);height:auto;padding:26px;margin:auto;border-radius:22px}
+#reject h2{font-size:1.55rem}
+#reject label{margin:18px 0}
+@media(max-width:650px){.adminBar .desk{height:70px;gap:14px}.identity svg{width:108px}.identity span{display:none}.adminBar a{font-size:.85rem}.shift{margin-top:24px}.shift button,.search{width:100%}.order{padding:17px}.tabsAdmin button{padding:11px 13px}.controls{margin-top:18px}}
+#logout{border:1px solid #5c2d16;background:#381e0f;color:white;border-radius:24px;font-weight:700;font-size:.9rem;padding:12px 17px}
+#localMenu{margin:20px 0;background:white;padding:16px;border-radius:16px;border:1px solid var(--line)}
+#localMenu summary{font-weight:700;cursor:pointer}
+#localMenu p{margin:14px 0;line-height:1.9}
+#localMenu canvas{max-width:100%;height:auto}
+#wifiUrl{display:block;overflow-wrap:anywhere;color:#6f3600;text-decoration:underline}
+#localMenu [hidden]{display:none!important}
+@media(max-width:420px){#logout{font-size:.8rem;padding:10px}.adminBar .desk{gap:8px}.adminBar .identity svg{max-width:84px}}

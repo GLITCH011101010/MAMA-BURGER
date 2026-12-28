@@ -1,0 +1,72 @@
+#cart,#myTickets,#shopGate{--dim:#655d50;--panel:#fff;--edge:#e6ddcc;--muted:#f8f2e7;--accent:#7c4300}
+[data-theme=dark] :is(#cart,#myTickets,#shopGate){--dim:#d3c7b5;--panel:#25231f;--edge:#4d4337;--muted:#302b24;--accent:#ffce67}
+#cart [hidden],#myTickets[hidden],#shopGate[hidden],body>header[hidden],body>main[hidden],body>footer[hidden]{display:none!important}
+#cart{background:var(--paper);width:min(100%,510px);color:inherit;overflow:hidden;--pad:clamp(16px,5vw,26px)}
+#cart button,#cart a{font-family:inherit}
+#cart .cartTop{padding:18px var(--pad);flex:none;border-color:var(--edge)}
+#cart .cartTop h2{font-size:clamp(1.32rem,5vw,1.65rem);letter-spacing:-.035em}
+#cart .cartTop small,.record small{display:block;color:var(--dim);margin-top:6px;font-size:.86rem;font-weight:500}
+#cart .round{background:var(--muted);color:inherit}
+#cart .cartBody{padding:0 var(--pad) 18px;overscroll-behavior:contain;min-height:0;overflow-x:hidden;scrollbar-width:thin}
+#cart .cartLine{padding:18px 0;border-color:var(--edge);gap:.85rem}
+#cart .cartLine>div{min-width:0}
+#cart .cartLine img:not(.miniStack img){width:21%;height:76px;filter:drop-shadow(0 6px 5px #42230e16)}
+#cart .cartLine .line{font-size:.98rem;gap:2px 8px}
+#cart .cartLine bdi{font-weight:800;font-size:.94rem}
+#cart .cartLine p{font-size:.85rem;color:var(--dim);margin:4px 0}
+#cart .cartTools{margin-top:8px;font-size:.875rem;gap:.92rem}
+#cart .cartTools>button{min-height:38px}
+#cart .cartTools .qty{background:var(--panel);border:1px solid var(--edge);gap:2px;padding:3px}
+#cart .cartTools .qty button{height:32px;width:32px}
+#cart .cartTools .qty button:last-child{border-radius:100%;background:var(--gold);color:#1d170b}
+#cart .cartTools>button:last-child{padding-inline:6px}
+#cart .service h3{font-size:1.07rem;margin:22px 0 14px}
+#cart .service>div{display:flex;gap:10px}
+#cart .service button,.serviceReview{flex:1;border-radius:14px;min-height:55px;display:flex;align-items:center;justify-content:center;gap:9px;border:1.5px solid var(--edge);font-weight:700;font-size:.93rem;background:var(--panel)}
+#cart .service button[aria-pressed=true],.serviceReview{background:#fff0bd;border-color:#e5a41a;color:#332609}
+.serviceReview{margin-top:18px}
+#cart .field{display:block;font-weight:650;font-size:.94rem;margin-top:18px}
+#cart .field small{font-weight:400;color:var(--dim);margin-inline-start:.4rem}
+#cart input,#cart textarea{display:block;width:100%;font:400 1rem/1.7 Alex,Tahoma,sans-serif;background:var(--panel);color:inherit;border:1px solid var(--edge);border-radius:13px;padding:10px 14px;resize:vertical;margin-top:9px}
+#cart input:focus,#cart textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+#cart .cartBottom{padding:16px var(--pad) max(env(safe-area-inset-bottom),16px);box-shadow:0 -5px 25px #40240006;border-color:var(--edge);flex:none}
+#cart .grand{font-size:1.18rem}
+#cart .grand strong+strong{font-weight:850}
+#cart .pill{min-height:54px;width:100%;font-size:1rem;padding:0 12px}
+#cart .sub{margin:12px 0 0;font-size:.9rem;color:var(--dim)}
+#cart .helper,#cart .customerNote,#cart .warn,#cart .connect{font-size:.91rem;line-height:1.9;color:var(--dim);margin:16px 0;overflow-wrap:anywhere}
+#cart .warn:not(:empty),#cart .connect:not(:empty){padding:.7rem;border-radius:10px;color:#80260c;background:#ffe3cf}
+#cart .warn:empty,#cart .connect:empty{display:none}
+.mult{background:var(--muted);padding:3px 8px;border-radius:9px}
+#myTickets{position:fixed;inset:auto 50% max(18px,env(safe-area-inset-bottom)) auto;transform:translateX(50%);display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:97%;font-weight:700;z-index:8;padding:10px 16px;min-height:52px;border:1px solid #faaf16;background:#191714;color:white;border-radius:40px;box-shadow:0 7px 23px #22180033;font-size:.9rem}
+#myTickets span{color:#ffcb51;font-size:.85rem}
+#myTickets .ico{color:var(--gold)}
+#cart .past{margin:16px 0 0;color:var(--accent);font-size:.92rem;font-weight:650;display:flex;align-items:center;gap:7px}
+#cart .record{display:flex;align-items:center;gap:14px;text-align:start;width:100%;font-size:.94rem;font-weight:650;border-bottom:1px solid var(--edge);padding:23px 0}
+.record bdi{font:1.8rem Tall,Arial,sans-serif}
+.record strong{margin-inline-start:auto}
+#cart .billBody{background:#efe9df;padding:16px var(--pad) 24px}
+[data-theme=dark] #cart .billBody{background:#171511}
+.billStatus{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:17px;padding:14px 16px;line-height:1.65}
+.billStatus .ico{border-radius:50%;color:#184b32;background:#ccf3d8;width:40px;height:40px;padding:9px}
+.billStatus.pending .ico{background:#ffe69a;color:#634005}
+.billStatus.rejected .ico{background:#ffdccc;color:#822900}
+.billStatus p{color:var(--dim);margin-top:2px;font-size:.84rem;overflow-wrap:anywhere}
+.paper{max-width:380px;margin:16px auto 4px;filter:drop-shadow(0 7px 8px #35231021);text-align:center}
+.paper img{width:100%;pointer-events:auto;user-select:auto;-webkit-touch-callout:default}
+.billFoot{display:flex;align-items:center;gap:1rem}
+#cart .billFoot button{width:auto;flex:none;font-weight:650;font-size:.9rem}
+#cart .retry{padding:20px;text-align:center;line-height:1.85}
+#cart .empty .pill{width:auto;padding-inline:26px}
+#shopGate{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 40%,#ffdb74,#ffb717 88%);min-height:100svh;padding:48px 20px 100px;color:#1d180f}
+#shopGate .gateLogo{width:min(72vw,300px);margin-bottom:36px}
+#shopGate h2{font-size:clamp(1.8rem,6vw,2.8rem)}
+#shopGate p{margin:14px 0 25px;line-height:1.8;max-width:390px}
+#shopGate button{background:#191713;color:#fff}
+#shopGate a{margin-top:26px;font-weight:700}
+#shopGate:not([hidden])~#myTickets{bottom:25px}
+@media(max-width:380px){#cart .cartTools{gap:7px}#cart .cartLine{gap:9px}#myTickets{gap:5px;padding-inline:10px;font-size:.82rem}#myTickets span{font-size:.78rem}#cart .billFoot{gap:9px}#cart .billFoot .pill{font-size:.89rem}}
+@media(max-height:530px){#cart .cartTop,#cart .cartBottom{padding-block:9px}#cart .pill{min-height:41px}#cart .grand{margin-bottom:8px;font-size:1rem}#cart .sub{margin-top:6px}#cart .warn:not(:empty){margin:3px 0;font-size:.8rem;padding:5px}}
+.brand[hidden]{display:none!important}
+#browseNotice{margin:14px 0 0;font-size:.87rem;font-weight:650;line-height:1.65}
+#browseNotice[hidden]{display:none!important}

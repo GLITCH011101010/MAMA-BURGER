@@ -1,0 +1,9 @@
+{
+  "name":"mama-burger-vercel",
+  "version":"1.0.0",
+  "private":true,
+  "type":"module",
+  "engines":{"node":"24.x"},
+  "scripts":{"check":"node --check api/mama.js && node --check lib/orders.js && node --check lib/database.js"},
+  "dependencies":{"pg":"8.23.1","qrcode":"1.5.4"}
+}

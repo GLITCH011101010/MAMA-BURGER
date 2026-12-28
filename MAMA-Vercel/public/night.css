@@ -1,0 +1,76 @@
+/* Warm dark surfaces keep the gold logo, real food colours and strong CTA contrast. */
+:root[data-theme=dark]{
+ color-scheme:dark;
+ --night:#131210;--surface:#211f1b;--raised:#302c26;
+ --text:#fff7e7;--secondary:#d1c6b5;--muted-gold:#ffd170;--line:#4b4337;
+ --gold:#ffc031;
+ color:var(--text);background:var(--night);scrollbar-color:#8f7a55 transparent
+}
+[data-theme=dark] :is(a,button):focus-visible{outline-color:#ffe195}
+[data-theme=dark] .hero{
+ background:radial-gradient(ellipse 49% 77% at 29% 51%,#754119 0%,#412712 47%,transparent 87%),
+ linear-gradient(150deg,#28231b,#151310 77%)
+}
+[data-theme=dark] .food:before,[data-theme=dark] .stage:after,[data-theme=dark] .showStage:before{
+ background:radial-gradient(#ffce6e 1.2px,transparent 1.5px) 0 0/9px 9px;opacity:.17
+}
+[data-theme=dark] .heroBurger{filter:drop-shadow(-5px 19px 18px #0007)}
+[data-theme=dark] .shade{background:radial-gradient(ellipse,#080502eb,transparent 70%)}
+[data-theme=dark] .stamp{color:#14110e}
+[data-theme=dark] .scallop{stroke:var(--gold);stroke-width:1.2px}
+[data-theme=dark] :is(.brand,.heroMark,nav .current){color:var(--gold)}
+[data-theme=dark] h1 span{color:var(--gold);-webkit-text-stroke:0;text-shadow:0 .06em #7c3807}
+[data-theme=dark] header::before{background:#171511;box-shadow:0 2px 16px #0005,inset 0 -1px #ffbd3026}
+[data-theme=dark] #themeToggle{border-color:#ffcc6959;color:var(--gold);background:#ffffff09}
+[data-theme=dark] #themeToggle:hover{background:#ffd46a26}
+[data-theme=dark] .black,[data-theme=dark] .filters button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+[data-theme=dark] .bagBtn b{background:var(--ink);color:var(--gold)}
+[data-theme=dark] .outline{border-color:var(--text)}
+[data-theme=dark] .outline:hover{color:var(--ink);background:var(--text)}
+[data-theme=dark] .tape{background:#0b0a09;border-block:1px solid #ffc03142}
+[data-theme=dark] .filters button{border-color:#70624f}
+[data-theme=dark] .filters button:hover{border-color:var(--gold)}
+[data-theme=dark] .shortcut{color:var(--gold)}
+[data-theme=dark] .product,[data-theme=dark] #friesProducts .product{background:var(--surface);border-color:#41382b}
+[data-theme=dark] .productImage{background:radial-gradient(ellipse at 50% 50%,#805224,#3b2b19 76%)}
+[data-theme=dark] .productImage img{filter:drop-shadow(0 12px 8px #10080070)}
+[data-theme=dark] .product .eng{color:var(--muted-gold)}
+[data-theme=dark] .product p{color:var(--secondary)}
+[data-theme=dark] .productFoot{border-color:var(--line)}
+[data-theme=dark] .productFoot .round{color:var(--ink)}
+[data-theme=dark] .friesMenu{background:linear-gradient(120deg,#312212,#201a12);border-top:1px solid #ffbd3026}
+[data-theme=dark] #friesProducts .productImage{background:radial-gradient(ellipse,#824021,#412313)}
+[data-theme=dark] footer{background:#0e0d0b}
+[data-theme=dark] #toast{background:#27231c;border:1px solid #766143;box-shadow:0 8px 35px #0008}
+[data-theme=dark] dialog::backdrop{background:#080502b8}
+[data-theme=dark] :is(#cart,#studio){color:var(--text);background:var(--night)}
+[data-theme=dark] dialog .round{background:var(--raised);color:var(--text);box-shadow:inset 0 0 0 1px #fff2}
+[data-theme=dark] .stage{background:radial-gradient(ellipse at 50% 52%,#68401d,#342111 63%,#201a14)}
+[data-theme=dark] #viewTools button{background:#261c12;border-color:#db9b4b;color:var(--muted-gold)}
+[data-theme=dark] #viewTools button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+[data-theme=dark] .switcher{background:var(--raised)}
+[data-theme=dark] .switcher button[aria-pressed=true]{background:#12100d;color:var(--gold)}
+[data-theme=dark] :is(.tabs button,.note,.recipes small,.tile small,.total small,.begin p,.readySummary p,.cartLine p,.cartBottom p){color:var(--secondary)}
+[data-theme=dark] .tabs button[aria-pressed=true]{color:var(--gold)}
+[data-theme=dark] :is(.readySummary button,.tip button){color:var(--muted-gold)}
+[data-theme=dark] .begin .bread{background:linear-gradient(135deg,#49331b,#30251a)}
+[data-theme=dark] :is(.recipes button,.tile){border-color:var(--line);background:var(--surface)}
+[data-theme=dark] :is(.tile,.recipes button):hover{border-color:#e3a538}
+[data-theme=dark] :is(.tile,.recipes button)[aria-pressed=true]{border-color:var(--gold);background:#392b17;box-shadow:inset 0 0 0 1px var(--gold)}
+[data-theme=dark] .tile i,[data-theme=dark] .take{background:#423a30;border-color:#756346}
+[data-theme=dark] .tile[aria-pressed=true] i,[data-theme=dark] .take:hover{background:var(--gold);color:var(--ink)}
+[data-theme=dark] .qty{border-color:#78684f}
+[data-theme=dark] .quote{background:#3a2b16;color:var(--text)}
+[data-theme=dark] :is(.orderLayers li button:last-child,.cartTools>button:last-child){color:#ff9874}
+[data-theme=dark] #show{background:#171410;color:var(--text)}
+[data-theme=dark] .friesWrap{background:radial-gradient(ellipse 70% 60% at 50% 29%,color-mix(in srgb,var(--fbg) 42%,#100e0b),transparent 92%)}
+[data-theme=dark] .bigWords{color:color-mix(in srgb,var(--fbg) 90%,#fff)}
+[data-theme=dark] .variants button{background:var(--surface);border-color:#807159}
+[data-theme=dark] .variants button[aria-pressed=true]{background:#443018;border-color:var(--gold);color:var(--text)}
+@media(max-width:900px){
+ [data-theme=dark] nav{background:#171511;box-shadow:0 15px 20px #0006}
+ [data-theme=dark] nav>*{border-color:var(--line)}
+}
+@media(max-width:569px),(max-width:760px) and (min-height:641px){
+ [data-theme=dark] .hero{background:radial-gradient(ellipse 81% 47% at 50% 30%,#77461d,#422814 47%,transparent 90%),#151310}
+}
