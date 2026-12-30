@@ -68,6 +68,53 @@ try{
  const saved=await call('status',{key},200,false)
  assert.equal(saved.status,'done')
  assert.equal(typeof saved.created,'number')
+ // Finish a second, different order on the same shift. The menu may
+ // change afterwards but its recorded recipes must not change.
+ const secondKey=randomBytes(32).toString('hex')
+ const second={...ticket,expected:320,orders:[
+  {id:'original',qty:1,layers:fullLayers(findItem('original')),addons:['mozz']},
+  {id:'chick',qty:1,layers:fullLayers(findItem('chick')),addons:[]},
+  {id:'cheddar',qty:1,layers:[],addons:[]}
+ ]}
+ const next=await call('order',{key:secondKey,ticket:second},200,false)
+ assert.equal(next.id,2)
+ assert.match(next.lines[0].recipe,/سماش لحم.*موتزاريلا/)
+ assert.match(next.lines[1].recipe,/تشيكن/)
+ assert.match(next.lines[2].recipe,/جبنة شيدر/)
+ const ui=vm.runInNewContext(readFileSync(new URL('./public/ticket-ui.js',import.meta.url),'utf8')+'\n;TicketUI',{document:{documentElement:{lang:'ar'}}})
+ const rendered=next.lines.map(l=>ui.lineDetails(l).join(' / '))
+ assert.match(rendered[0],/سماش لحم/)
+ assert.equal(rendered[0].split('موتزاريلا').length,2)
+ assert.match(rendered[1],/تشيكن/)
+ assert.match(rendered[2],/شيدر/)
+ for(const action of ['approved','ready','done']){
+  const change={action,id:2,prices:{}}
+  const updated=await call('admin/change',change)
+  const retried=await call('admin/change',change)
+  assert.deepEqual(retried,updated)
+  assert.equal(updated.status,action)
+  assert.deepEqual(updated.lines,next.lines)
+ }
+ await call('admin/change',{action:'approved',id:2,prices:{}},409)
+ assert.ok((await call('shop',{},200,false)).remaining>0)
+ assert.equal((await call('admin/list',{station})).orders.length,2)
+ // A sleeping owner can renew; a different station or stale tab can't
+ // revive an explicitly closed shift. No change to the earlier tickets.
+ sqlite.prepare('UPDATE shop SET until_ms=? WHERE id=1').run(Date.now()-1)
+ const lost=await call('shop',{},200,false)
+ assert.equal(lost.remaining,0)
+ assert.equal(lost.interrupted,true)
+ const thirdKey=randomBytes(32).toString('hex')
+ const interrupted=await call('order',{key:thirdKey,ticket},423,false)
+ assert.match(interrupted.error,/مؤقتًا/)
+ await call('admin/shift',{action:'pulse',station:'e'.repeat(64)},409)
+ assert.ok((await call('admin/shift',{action:'pulse',station})).remaining>120000)
+ await call('admin/shift',{action:'close',station})
+ await call('admin/shift',{action:'pulse',station},409)
+ assert.equal((await call('shop',{},200,false)).interrupted,false)
+ await call('order',{key:thirdKey,ticket},423,false)
+ await call('admin/shift',{action:'open',station})
+ console.log('PASS consecutive orders, saved recipes, lost replies, shift timeout and close')
  const bytes=readFileSync(new URL('./public/assets/twins.webp',import.meta.url))
  const update={action:'edit',id:'original',revision:0,product:{...catalog.products[0],price:125},upload:bytes.toString('base64')}
  await call('admin/product',update,401,false)
@@ -79,7 +126,8 @@ try{
  await call('admin/product',{action:'available',id:'original',revision:1,available:false})
  const {token:backupToken}=await call('admin/backup-key',{})
  await call('backup',{},403,false)
- assert.equal((await call('admin/archive',{})).orders.length,1)
+ assert.equal((await call('admin/archive',{})).orders.length,2)
+ assert.deepEqual((await call('status',{key:secondKey},200,false)).lines,next.lines)
  const curr=await call('admin/list',{station})
  assert.ok(!('orders' in await call('admin/list',{station,version:curr.version})))
  const snap=await snapshot(async b=>{

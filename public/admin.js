@@ -6,20 +6,21 @@ if(!station){
  station=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
  localStorage.setItem('mama-station',station)
 }
-let filter='live',tickets=[],open=false,mine=false,working=false,fetching=false,stampLast='',rejectId,boot=true
+let filter='live',tickets=[],open=false,mine=false,working=false,fetching=false,stampLast='',rejectId
 const live=o=>['pending','approved','ready'].includes(o.status)
 const filterOrder=(o,tab)=>tab==='live'?live(o):tab==='past'?!live(o):o.status===tab
 const signal=(on,err='')=>{
  open=on
  $('#signal').textContent=err||(on?(mine?'مفتوح · الجهاز ده بيستقبل الطلبات':'مفتوح من جهاز تاني'):'مغلق · الطلبات الجديدة متوقفة')
- $('#signal').classList.toggle('online',on)
+ $('#signal').classList.toggle('online',on&&!err)
+ $('#signal').classList.toggle('reconnecting',!!err)
  $('#toggle').textContent=on?'إغلاق الاستقبال':'فتح استقبال الطلبات'
  $('#toggle').disabled=!!err||working
- $('#guide').textContent=on?'سيب اللوحة مفتوحة. لو الإشارة انقطعت، استقبال الطلبات هيقف خلال 50 ثانية.':'المنيو متاح للتصفّح من أي مكان. افتح الاستقبال لما تكون جاهز للطلبات.'
+ $('#guide').textContent=err?'سيب اللوحة مفتوحة. هنحاول تاني من غير ما تحتاج تحدّث الصفحة.':on?'سيب الكاشير مفتوح. زر الإغلاق بيوقف الطلبات فورًا، ولو الاتصال انقطع الاستقبال بيقف خلال دقيقتين ونص.':'المنيو متاح للتصفّح من أي مكان. افتح الاستقبال لما تكون جاهز للطلبات.'
 }
 function warn(message=''){$('#problem').textContent=message}
 function card(o){
- const lines=o.lines.map((l,i)=>'<div class="row"><b>'+l.qty+'×</b><div><strong>'+esc(l.name)+'</strong>'+l.details.map(t=>'<p>'+esc(t)+'</p>').join('')+(l.recipe?'<details class="savedRecipe"><summary>مكونات وقت الطلب</summary>'+esc(l.recipe)+'</details>':'')+
+ const lines=o.lines.map((l,i)=>'<div class="row"><b>'+l.qty+'×</b><div><strong>'+esc(l.name)+'</strong>'+TicketUI.lineDetails(l).map(t=>'<p>'+esc(t)+'</p>').join('')+
  (l.unit===null&&o.status==='pending'?'<label>سعر الوحدة بالجنيه<input type="number" inputmode="numeric" min="1" max="99999" step="1" data-price="'+i+'" required></label>':'')+
  '</div><bdi>'+fmt(l.unit==null?null:l.qty*l.unit)+'</bdi></div>').join('')
  const action={pending:['approved','موافقة وبدء التحضير'],approved:['ready','جاهز للاستلام'],ready:['done','تأكيد الاستلام']}[o.status]
@@ -28,7 +29,7 @@ function card(o){
  (o.note?'<p class="memo"><b>ملاحظات</b> '+esc(o.note)+'</p>':'')+
  (o.reason?'<p class="memo">سبب الرفض · '+esc(o.reason)+'</p>':'')+
  '<div class="total line"><strong>الإجمالي</strong><strong class="amount">'+fmt(o.total)+'</strong></div>'+
- (action?'<div class="line actionsAdmin"><button class="pill black" data-action="'+action[0]+'">'+action[1]+'</button>'+(o.status==='pending'?'<button class="reject" data-action="rejected">رفض</button>':'')+'</div>':'')+'</article>'
+ (action?'<div class="line actionsAdmin"><button class="pill black" data-action="'+action[0]+'">'+action[1]+'</button>'+(o.status==='pending'?'<button class="reject" data-action="rejected">رفض</button>':'')+'</div>':'')+ReceiptPrint.controls(o)+'</article>'
 }
 function draw(force=false){
  const query=$('#search').value.trim().replace(/[٠-٩]/g,n=>'٠١٢٣٤٥٦٧٨٩'.indexOf(n)).replace(/^#/,'')
@@ -60,6 +61,51 @@ function draw(force=false){
 }
 let seenVersion=-1
 let localStopped=false,version=0,refreshQueued=false
+let pulseTimer,pulsing=false,shiftEpoch=0,nextPulse=0,validUntil=0,uncertainShift=''
+const wantsOrders=()=>mine&&localStorage.getItem('mama-open')==='yes'&&!localStopped
+function signedOut(err){
+ if(err.status!==401)return false
+ localStopped=true
+ clearTimeout(pulseTimer)
+ location.replace('/admin')
+ return true
+}
+function reconnect(){
+ const stillValid=open&&Date.now()<validUntil
+ signal(stillValid,stillValid?'بنعيد الاتصال تلقائيًا · الاستقبال كان مفتوح':'بنعيد الاتصال بالكاشير تلقائيًا…')
+}
+function schedulePulse(delay){
+ clearTimeout(pulseTimer)
+ nextPulse=Date.now()+delay
+ if(wantsOrders())pulseTimer=setTimeout(pulse,delay)
+}
+// Heartbeats never lock order actions. A slow order, a suspended tab, or
+// a missed tick cannot cancel the next attempt. Only the owner can renew.
+async function pulse(){
+ if(pulsing||!wantsOrders())return
+ pulsing=true
+ const epoch=shiftEpoch
+ let delay=25000
+ try{
+  const result=await api('admin/shift',{action:'pulse',station})
+  if(epoch!==shiftEpoch||!wantsOrders())return
+  validUntil=Date.now()+result.remaining
+  if(!open&&result.remaining>0)list()
+ }catch(e){
+  if(epoch!==shiftEpoch||signedOut(e))return
+  if(e.status===409){
+   mine=false
+   localStorage.removeItem('mama-open')
+   list()
+  }else{
+   delay=4000
+   if(validUntil-Date.now()<30000)reconnect()
+  }
+ }finally{
+  pulsing=false
+  if(epoch===shiftEpoch)schedulePulse(delay)
+ }
+}
 async function list(){
  if(localStopped||working)return
  if(fetching){refreshQueued=true;return}
@@ -74,31 +120,50 @@ async function list(){
   $('#waiting').textContent=pending
   document.dispatchEvent(new CustomEvent('menu-revision',{detail:result.revision}))
   mine=result.mine
-  if(!mine)localStorage.removeItem('mama-open')
-  signal(result.remaining>0)
+  if(uncertainShift){
+   // A lost open response can be reconciled using this station's identity.
+   if(uncertainShift==='open'&&mine&&result.remaining>0)localStorage.setItem('mama-open','yes')
+   const applied=uncertainShift==='open'?mine&&result.remaining>0:!result.remaining
+   warn(applied?'':'التغيير ماتأكدش. راجع حالة الاستقبال وجرب تاني.')
+   uncertainShift=''
+  }
+  if(!mine){
+   localStorage.removeItem('mama-open')
+   clearTimeout(pulseTimer)
+  }
+  validUntil=Date.now()+result.remaining
+  if(wantsOrders()&&(!result.remaining||Date.now()>=nextPulse))pulse()
+  signal(result.remaining>0,wantsOrders()&&!result.remaining?'بنجدد اتصال الكاشير…':'')
   draw()
   $('#refreshed').textContent='آخر تحديث '+time(Date.now())+' · توقيت القاهرة'
-  if(boot&&mine&&localStorage.getItem('mama-open')==='yes')setTimeout(()=>shift('pulse'),0)
-  boot=false
- }catch(e){if(e.status===401){location.replace('/admin');return}if(!localStopped&&!working&&version===requestedVersion)signal(false,e.status===403?'اتأكد من تسجيل الدخول.':e.status===503?'خدمة الطلبات مش جاهزة. اتأكد من إعدادات قاعدة البيانات.':'الاتصال انقطع. راجع اتصالك بالإنترنت.')}
- finally{fetching=false;if(refreshQueued){refreshQueued=false;list()}}
+ }catch(e){
+  if(!signedOut(e)&&!localStopped&&!working&&version===requestedVersion)reconnect()
+ }finally{fetching=false;if(refreshQueued){refreshQueued=false;list()}}
 }
 async function shift(action){
  if(localStopped||working)return
  version++
+ shiftEpoch++
+ clearTimeout(pulseTimer)
  working=true
  $('#toggle').disabled=true
  if(action==='close')localStorage.removeItem('mama-open')
  try{
   const v=await api('admin/shift',{action,station})
-  mine=action!=='close'
+  mine=action==='open'
   if(mine)localStorage.setItem('mama-open','yes')
+  validUntil=Date.now()+v.remaining
   signal(v.remaining>0)
-  if(action!=='pulse')warn()
+  warn()
  }catch(e){
-  if(e.status===409){mine=false;localStorage.removeItem('mama-open')}
-  warn(e.message)
- }finally{working=false;$('#toggle').disabled=false;if(action!=='pulse')list()}
+  uncertainShift=action
+  if(!signedOut(e))warn('ماقدرناش نأكد تغيير الاستقبال. هنراجع حالة المحل تلقائيًا.')
+ }finally{
+  working=false
+  if(wantsOrders())schedulePulse(25000)
+  $('#toggle').disabled=false
+  list()
+ }
 }
 async function change(id,action,prices,reason){
  if(working||localStopped)return
@@ -111,7 +176,7 @@ async function change(id,action,prices,reason){
   tickets=tickets.map(order=>order.id===id?updated:order)
   draw(true)
   if(action==='rejected')$('#reject').close()
- }catch(e){warn(e.message);if($('#reject').open)$('#reject').close()}
+ }catch(e){if(!signedOut(e))warn(e.message);if($('#reject').open)$('#reject').close()}
  finally{buttons.forEach(b=>b.disabled=false);working=false;list()}
 }
 $('#queue').addEventListener('input',e=>{
@@ -124,6 +189,11 @@ $('#queue').addEventListener('input',e=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b)return
+ if(b.dataset.print&&b.closest('#queue')){
+  const o=tickets.find(t=>t.id===Number(b.closest('.order').dataset.id))
+  if(o)ReceiptPrint.run(o,b.dataset.print)
+  return
+ }
  if(b.dataset.filter){filter=b.dataset.filter;draw(true)}
  if(b.dataset.action){
   const el=b.closest('.order'),id=+el.dataset.id,prices={}
@@ -158,6 +228,12 @@ $('#localMenu').ontoggle=async()=>{
 }
 list()
 setInterval(()=>{if(mine||!document.hidden)list()},6500)
-setInterval(()=>{if(mine&&localStorage.getItem('mama-open')==='yes')shift('pulse')},18000)
-addEventListener('online',list)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)list()})
+function resumeDesk(){
+ if(wantsOrders()&&(Date.now()>=nextPulse||validUntil-Date.now()<60000))pulse()
+ list()
+}
+addEventListener('online',resumeDesk)
+addEventListener('pageshow',e=>{if(e.persisted)resumeDesk()})
+addEventListener('beforeprint',()=>{if(wantsOrders())pulse()})
+addEventListener('afterprint',resumeDesk)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeDesk()})

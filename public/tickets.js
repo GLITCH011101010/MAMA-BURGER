@@ -19,7 +19,7 @@ function itemInfo(o){
   if(o.layers.join()!==fullLayers(item).join())parts.push('من تحت لفوق · '+o.layers.slice(1,-1).map(k=>ingredients[k]).join('، '))
   if(o.addons.length)parts.push('إضافات · '+o.addons.map(k=>ingredients[k]).join('، '))
  }
- const recipe=item.type==='burger'&&o.id!=='custom'?[...o.layers.slice(1,-1),...o.addons].map(k=>ingredients[k]).join('، '):''
+ const recipe=item.type==='burger'?[...o.layers.slice(1,-1),...o.addons].map(k=>ingredients[k]).join('، '):item.desc||''
  return {name:item.name,qty:o.qty,unit:priceOf(o),details:parts,recipe}
 }
 function validateTicket(data){
@@ -57,7 +57,7 @@ function validateTicket(data){
 }
 function transitionTicket(ticket,action,prices,reason){
  const allowed={pending:['approved','rejected'],approved:['ready'],ready:['done']}
- if(!allowed[ticket.status]?.includes(action))throw Error('حالة الطلب اتغيّرت. حدّث الطلبات.')
+ if(!allowed[ticket.status]?.includes(action))throw Error('حالة الطلب اتغيّرت على جهاز تاني. بنحدّث الطلبات تلقائيًا.')
  const next=structuredClone(ticket)
  if(action==='approved'){
   next.lines.forEach((line,i)=>{

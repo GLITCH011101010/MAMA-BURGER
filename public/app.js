@@ -64,10 +64,10 @@ themeToggle.addEventListener('click',()=>{
 })
 addEventListener('storage',e=>{if(e.key==='mama-theme')applyTheme(e.newValue==='dark')})
 
-// Both directions follow the same path. Only the untransformed slots are measured.
+// The logo follows the scroll position independently of the cart.
 const logoSlot=$('.brandDock'),mark=$('.heroMark'),bagSlot=$('.bagDock'),tools=$('.utilities')
 const brand=$('.brand'),bagButton=$('.bagBtn'),pitch=$('.pitch'),intro=$('.intro'),hero=$('.hero')
-const mainNav=$$('nav a'),actions=$('.actions'),burgerSection=$('#menu'),friesSection=$('#fries')
+const mainNav=$$('nav a'),burgerSection=$('#menu'),friesSection=$('#fries')
 let geometry,lastSection,lastProgress=-1,wasSolid
 let headerFrame=0,previousTime=0,lead=0,goal=0,limit=0,headingEdge=0,pitchOffset=0
 const ease=v=>{const x=Math.min(1,Math.max(0,v));return x*x*(3-2*x)}
@@ -79,54 +79,92 @@ function softScale(k){
  if(k>1-edge)return 1-(1-k)*(1-k)/(2*edge*(1-edge))
  return (k-edge/2)/(1-edge)
 }
+// Launch on a threshold, then let the compositor finish the trip even
+// when scrolling stops. Reverse the same timeline if the user turns back.
+const jet=bagButton.querySelector('.jet'),navRow=$('#nav')
+let docked,flights=[],flightLayout=''
+function flyCart(y,reset=false){
+ const atRight=geometry.still||y>=(docked?3:12)
+ if(!reset&&atRight===docked)return
+ docked=atRight
+ bagButton.classList.toggle('returnFlight',!atRight)
+ for(const a of flights){
+  const end=a.effect.getTiming().duration
+  if(reset||(atRight?a.currentTime>=end:a.currentTime<=0)){
+   a.pause()
+   a.currentTime=atRight?end:0
+  }else{
+   a.playbackRate=atRight?1:-1
+   a.play()
+  }
+ }
+}
+function measureFlight(bag,h,gap){
+ // Only read the stationary slots. Animations on children don't affect them.
+ const left=tools.offsetLeft
+ const dx=left-bag.left,shift=bag.width+gap
+ const navShift=navRow.offsetWidth?Math.max(0,left+tools.offsetWidth+shift+gap-navRow.offsetLeft):0
+ const key=[dx,shift,navShift,h,bag.height,geometry.still].join()
+ if(key===flightLayout)return
+ flightLayout=key
+ flights.forEach(a=>a.cancel())
+ flights=[]
+ if(!geometry.still&&bagButton.animate){
+  const duration=Math.min(630,430+Math.abs(dx)*.17)
+  const arc=(Math.max(tools.offsetHeight,innerWidth>900?navRow.offsetHeight:0)+bag.height)/2+9
+  const bagFrames=[],toolsFrames=[],navFrames=[],flameFrames=[]
+  const move=(x,y=0)=>x+'px '+y+'px'
+  for(let i=0;i<=40;i++){
+   const p=i/40,along=ease((p-.16)/.68)
+   const dive=ease(p/.18)*ease((1-p)/.18)
+   const angle=10*Math.sin(p*2*Math.PI)*dive
+   const power=ease((p-.16)/.14)*ease((.84-p)/.18)
+   bagFrames.push({translate:move(dx*(1-along),dive*(arc+9*Math.sin(Math.PI*p))),rotate:angle+'deg'})
+   toolsFrames.push({translate:move(shift*(1-ease((p-.2)/.44)))})
+   navFrames.push({translate:move(navShift*(1-ease((p-.28)/.46)))})
+   flameFrames.push({opacity:power,scale:(.2+power*(.73+.12*Math.sin(i*1.6)))+' 1'})
+  }
+  for(const [el,frames] of [[bagButton,bagFrames],[tools,toolsFrames],[jet,flameFrames],[navRow,navFrames]]){
+   if(el!==navRow||navShift)flights.push(el.animate(frames,{duration,fill:'both'}))
+  }
+ }
+ flyCart(scrollY,true)
+}
 function alignHeader(){
  const logo=logoSlot.getBoundingClientRect(),target=mark.getBoundingClientRect()
  const bag=bagSlot.getBoundingClientRect()
  if(!target.width||!logo.width)return
- const gap=parseFloat(getComputedStyle(actions).columnGap)||0
+ const gap=parseFloat(getComputedStyle($('.headrow')).columnGap)||0
  const rtl=getComputedStyle(header).direction==='rtl'
  const edge=rtl?'right':'left'
- const y=scrollY,h=header.clientHeight,top=target.top+y,bottom=target.bottom+y
+ const y=scrollY,h=header.clientHeight,bottom=target.bottom+y
  const span=Math.max(1,Math.floor(bottom-h-8)),travel=bottom-logo.bottom
  // Complete the resize before entering the row of controls. The bottom of
  // the logo always stays at or above the reserved space above the heading.
  const resizeEnd=Math.max(.1,Math.min(1,(bottom-h-logo.height-5)/Math.max(1,travel)))
- const dip=h/2+bag.height/2+4
- const clearAt=h+bag.height+12
- const safe=resizeEnd*(top-clearAt)/Math.max(1,top-h-5)
- const cartDistance=Math.abs(logo[edge]-bag[edge])
- const room=cartDistance>target.width*1.4
- // A short hero leaves less space to cross safely. Route the cart around
- // the controls on its own side when the longer arc won't fit.
- const fullArc=safe>=(room ? .32 : .38)
- const shortArc=tools.offsetWidth+gap
- const clear=cartDistance-shortArc>target.width+Math.abs(target[edge]-logo[edge])+6
- const cross=fullArc?Math.min(.84,safe*(room?1.5:1)):(clear ? .86 : 0)
- const cart=fullArc?logo[edge]-bag[edge]:(rtl?1:-1)*shortArc
  const menuAt=burgerSection.getBoundingClientRect().top+y-h-130
  const friesAt=friesSection.getBoundingClientRect().top+y-h-130
  const previous=geometry
  geometry={
    scale:logo.width/target.width,x:target[edge]-logo[edge],
-   travel,span,resizeEnd,cross,dip,cart,
+   travel,span,resizeEnd,
    clearance:Math.max(0,parseFloat(getComputedStyle(mark).marginBottom)-6),
    roomBelow:Math.max(0,Math.min(72,hero.getBoundingClientRect().bottom-intro.getBoundingClientRect().bottom-8)),
-   tools:(rtl?-1:1)*(bag.width+gap),menuAt,friesAt,
+   menuAt,friesAt,
    bottomAt:root.scrollHeight-innerHeight-40,still:reduced.matches
  }
+ measureFlight(bag,h,gap)
  if(geometry.still&&!mark.firstElementChild)mark.append(brand.querySelector('svg').cloneNode(true))
  if(!geometry.still&&mark.firstElementChild)mark.replaceChildren()
- const changed=!previous||previous.still!==geometry.still||previous.cart!==cart||
+ const changed=!previous||previous.still!==geometry.still||
    Math.abs(previous.travel-travel)>1||Math.abs(previous.scale-geometry.scale)>.001||
-   Math.abs(previous.x-geometry.x)>1||previous.tools!==geometry.tools||previous.dip!==dip
+   Math.abs(previous.x-geometry.x)>1
  if(changed){
    brand.style.width=target.width+'px'
    lastProgress=-1
  }
  navState(changed)
 }
-// All moving parts use one progress value. A fast change of direction
-// must never send the cart backwards across a different part of the path.
 function paintHeader(t){
  // The headline shares the last few pixels of travel on a coarse wheel
  // step. Only use the existing hero padding, never move the page itself.
@@ -139,12 +177,6 @@ function paintHeader(t){
  const g=geometry,k=Math.min(1,t/g.resizeEnd)
  const scale=1+(g.scale-1)*softScale(k)
  brand.style.transform='translate3d('+g.x*(1-ease(k))+'px,'+g.travel*(1-t)+'px,0) scale('+scale+')'
- if(lastProgress<g.cross||t<g.cross){
-   const p=g.cross?Math.min(1,t/g.cross):1
-   const dip=g.dip*ease(p/.16)*ease((1-p)/.18)
-   bagButton.style.translate=g.cart*(1-ease((p-.16)/.65))+'px '+dip+'px'
-   tools.style.translate=g.tools*(1-ease((p-.19)/.59))+'px 0'
- }
  lastProgress=t
 }
 function advanceHeader(now){
@@ -177,6 +209,7 @@ function navState(immediate=false){
  const g=geometry
  if(!g)return
  const y=Math.max(0,scrollY),solid=y>0
+ flyCart(y)
  if(solid!==wasSolid){
    header.classList.toggle('solid',solid)
    wasSolid=solid

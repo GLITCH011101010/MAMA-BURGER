@@ -1,13 +1,13 @@
 'use strict'
 const Checkout=(()=>{
- const {api,esc,fmt,time,stamp,image}=TicketUI
+ const {api,esc,fmt,time,stamp,image,lineDetails}=TicketUI
  const demo=location.protocol==='file:',closedPage=document.body.hasAttribute('data-closed')
  const keyName='mama-tickets-v2',retryName='mama-submitting-v2'
  const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
  const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
  let history=read(keyName,[]),info=read('mama-choices',{service:'here',table:'',note:''})
- let viewing='',sending=false,open=demo,checking=false,busy=false,blobUrl,renderId=0,expires=0,notice=''
+ let viewing='',sending=false,open=demo,checking=false,busy=false,blobUrl,renderId=0,expires=0,notice='',paused='بنتأكد من استقبال الطلبات…',lastCheck=0
  const active=o=>['pending','approved','ready'].includes(o.status)
  const picker=$('#myTickets')
  const heading=(title,sub='')=>'<div class="cartTop line"><div><h2>'+title+'</h2>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+closeBtn+'</div>'
@@ -43,7 +43,7 @@ const Checkout=(()=>{
    const l=itemInfo(o)
    return '<article class="cartLine">'+(review?'<b class="mult">'+o.qty+'×</b>':o.id==='custom'?previewBurger(o.layers):picture(o.id))+
     '<div><div class="line"><strong>'+esc(l.name)+'</strong>'+money(linePrice(o))+'</div>'+
-    l.details.map(d=>'<p>'+esc(d)+'</p>').join('')+
+    lineDetails(l).map(d=>'<p>'+esc(d)+'</p>').join('')+
     (l.unit===null?'<p>الكاشير هيحدّد السعر قبل الموافقة.</p>':'')+
     (review?'':'<div class="cartTools">'+qtyControl(o.qty,i)+'<button data-edit="'+i+'">تعديل</button><button data-remove="'+i+'" aria-label="حذف '+esc(l.name)+'">'+icon('bin')+'</button></div>')+'</div></article>'
   }).join('')
@@ -53,6 +53,7 @@ const Checkout=(()=>{
  }
  const oldOrders=()=>history.length?'<button class="past" data-history>'+icon('ticket')+' فواتيري السابقة</button>':''
  function showCart(){
+  if(!demo&&(!open||Date.now()-lastCheck>12000))shop()
   editAt=-1
   const saved=read(retryName,null)
   if(saved)return recovery()
@@ -70,7 +71,8 @@ const Checkout=(()=>{
  }
  function reviewCart(){
   const data=ticketData()
-  let msg=open?'':'استقبال الطلبات متوقف حاليًا. سلتك محفوظة.'
+  if(!demo&&(!open||Date.now()-lastCheck>5000))shop()
+  let msg=open?'':paused
   try{validateTicket(data)}catch(err){msg=err.message}
   render('review',heading('راجع طلبك','الدفع عند الكاشير')+
   '<div class="cartBody"><div class="serviceReview">'+icon(info.service==='here'?'table':'bag')+esc(serviceText(data))+'</div>'+
@@ -120,6 +122,7 @@ const Checkout=(()=>{
      reviewCart()
      $('.warn').textContent=e.status===404?'مفيش طلب مسجّل. تقدر تبعته دلوقتي.':e.message
     }
+    if(e.status===423)setClosed(true,e.message)
     if(e.status===423||e.status===409)shop()
    }else if(cart.open)recovery('مش قادرين نأكد وصول الطلب. لما الاتصال يرجع، كمّل بنفس الطلب من غير ما يتكرر.')
   }finally{sending=false}
@@ -133,7 +136,7 @@ const Checkout=(()=>{
   if(!o)return
   const msg={pending:'طلبك وصل للمحل. هنحدّث الحالة هنا تلقائيًا.',approved:'المحل وافق على طلبك وبدأ تحضيره.',ready:'ورّي رقم الطلب للكاشير عشان تستلمه.',done:'بالهنا والشفا!',rejected:o.reason}
   const prev=keep?$('.cartBody')?.scrollTop:0
-  const description=o.lines.map(l=>l.qty+' × '+l.name+' '+fmt(l.unit==null?null:l.unit*l.qty)+' '+l.details.join(' ')).join('، ')+' · الإجمالي '+fmt(o.total)
+  const description=o.lines.map(l=>l.qty+' × '+l.name+' '+fmt(l.unit==null?null:l.unit*l.qty)+' '+lineDetails(l).join(' · ')).join('، ')+' · الإجمالي '+fmt(o.total)
   render(key,heading('فاتورة الطلب <bdi>#'+orderNo(o.id)+'</bdi>')+
    '<div class="cartBody billBody"><div role="status" class="billStatus '+o.status+'">'+icon(o.status==='pending'?'clock':o.status==='rejected'?'close':'tick')+'<div><strong>'+label(o)+'</strong><p>'+esc(o.demo?'الطلب ده للتجربة فقط ومش هيوصل للمحل.':msg[o.status])+'</p></div></div>'+
    '<p class="connect">'+esc(notice)+'</p><div class="paper"><p>بنجهّز صورة الفاتورة…</p></div></div>'+
@@ -179,14 +182,20 @@ const Checkout=(()=>{
   }finally{busy=false}
  }
  function setClosed(value,message){
-  const changed=open===value
+  const next=message||'استقبال الطلبات متوقف حاليًا. سلتك محفوظة.'
+  const changed=open===value||value&&paused!==next
+  paused=next
   open=!value
   const note=$('#browseNotice')
   if(note){
    note.hidden=open
    note.textContent=message||'تقدر تتصفّح المنيو. استقبال الطلبات متوقف حاليًا.'
   }
-  if(changed&&viewing==='review'&&cart.open&&!sending)reviewCart()
+  if(changed&&viewing==='review'&&cart.open&&!sending){
+   const pos=$('#cart .cartBody')?.scrollTop||0
+   reviewCart()
+   $('#cart .cartBody').scrollTop=pos
+  }
   if(changed&&typeof alignHeader==='function')requestAnimationFrame(alignHeader)
  }
  let alarm
@@ -218,20 +227,32 @@ const Checkout=(()=>{
    if(['kitchen','placeNo'].includes(focus))document.getElementById(focus)?.focus()
   }else if(before&&!$('dialog[open]'))pop(msg,true)
  }
+ // A stale browser timer isn't proof the cashier closed. Always ask the
+ // server again, and leave the server's atomic admission check in charge.
  async function shop(){
   if(checking||demo)return
   checking=true
+  clearTimeout(alarm)
+  let delay=22000
   try{
    const s=await api('shop',closedPage?{}:{revision:menuVersion})
-   clearTimeout(alarm)
-   expires=Date.now()+s.remaining
+   lastCheck=Date.now()
+   expires=lastCheck+s.remaining
    if(!closedPage&&s.catalog&&s.catalog.revision!==menuVersion&&!sending&&!read(retryName,null))menuChanged(s.catalog)
    if(s.remaining>0){
     if(!open)setClosed(false)
-    alarm=setTimeout(()=>setClosed(true),s.remaining)
-   }else setClosed(true)
-  }catch{if(expires<=Date.now())setClosed(true,'مش قادرين نتصل بالمحل')}
-  finally{checking=false}
+    delay=Math.min(delay,Math.max(1500,s.remaining-3000))
+   }else{
+    setClosed(true,s.interrupted?'اتصال الكاشير متوقف مؤقتًا. سلتك محفوظة.':'')
+    delay=s.interrupted||cart.open?5000:22000
+   }
+  }catch{
+   if(expires<=Date.now())setClosed(true,'بنعيد الاتصال بالمحل. سلتك محفوظة.')
+   delay=5000
+  }finally{
+   checking=false
+   alarm=setTimeout(()=>{if(!document.hidden)shop()},delay)
+  }
  }
  cart.addEventListener('input',e=>{
   if(e.target.id==='kitchen')info.note=e.target.value
@@ -265,7 +286,7 @@ const Checkout=(()=>{
  updateBadge()
  if(!demo){
   shop();refresh()
-  setInterval(()=>{if(!document.hidden)shop()},22000)
+  addEventListener('pageshow',e=>{if(e.persisted){shop();refresh()}})
   setInterval(()=>{if(!document.hidden&&(history.some(x=>active(x.order)&&!x.order.demo)||read(retryName,null)))refresh()},6500)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){shop();refresh()}})
   addEventListener('online',()=>{shop();refresh()})

@@ -1,0 +1,35 @@
+.printActions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border-top:1px dashed #d8cdb9;margin-top:16px;padding-top:13px}
+.printActions button{min-height:39px;padding:7px 10px;border-radius:11px;font-size:.82rem;font-weight:670;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#f7f4ec;flex:auto}
+.printActions [data-print=both]{background:#242019;color:white;flex-grow:2}
+.printActions button:hover{box-shadow:inset 0 0 0 2px #d99100}
+#ledger .printActions{max-width:375px}
+#orderPrint{display:none}
+@media print{
+ @page{margin:3mm}
+ html:has(#orderPrint),body:has(#orderPrint){width:auto;height:auto;min-height:0;margin:0;padding:0;overflow:visible;background:white;color:#000}
+ body:has(#orderPrint)>:not(#orderPrint):not(.defs){display:none!important}
+ #orderPrint{display:block}
+ #orderPrint *{box-shadow:none;animation:none;transition:none}
+ .slip{width:100%;max-width:72mm;margin:0 auto;overflow-wrap:anywhere;font:500 9pt/1.62 Alex,Tahoma,sans-serif}
+ .slip+.slip{break-before:page;page-break-before:always}
+ .guest canvas{display:block;width:100%;height:auto;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .printHead,.printEnd,.slip aside,.printItem{break-inside:avoid;page-break-inside:avoid}
+ .printHead,.printEnd{text-align:center}
+ .printHead{border-bottom:1.5pt solid;padding-bottom:2mm;break-after:avoid}
+ .printHead svg{width:29mm;display:block;margin:0 auto 2mm}
+ .printHead h2{font-size:10pt;border-block:1pt solid;padding-block:1mm}
+ .printNumber{display:block;font:850 21pt/1.35 Alex,Tahoma,sans-serif;margin-top:1mm}
+ .printHead>b{font-size:11pt}
+ .printWhen,.printItem>div{display:flex;align-items:baseline;gap:1.5mm;justify-content:space-between}
+ .printWhen{font-size:8pt;margin-top:1mm}
+ .printItem{padding-block:2mm;border-bottom:1px dashed}
+ .printItem strong{flex:1;min-width:0}
+ .printItem bdi{font-weight:800;white-space:nowrap;direction:ltr}
+ .printItem p{font-size:8pt;margin-top:1mm}
+ .slip aside{margin-block:2mm;border:1pt solid;padding:1.5mm;font-size:10pt}
+ .printEnd{padding-top:2mm;break-before:avoid}
+ .chef .printHead h2,.chef .printItem>div{font-size:12pt;font-weight:850}
+ .chef .printItem p{font-size:10pt}
+ .chef .modification,.chef aside p{font-weight:850}
+ .chef .printEnd{font-size:11pt}
+}

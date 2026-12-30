@@ -7,17 +7,37 @@ const TicketUI=(()=>{
  let dayFormat,timeFormat
  const stamp=ts=>(dayFormat??=new Intl.DateTimeFormat(locale,{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'})).format(ts)
  const time=ts=>(timeFormat??=new Intl.DateTimeFormat(locale,{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'})).format(ts)
- async function api(path,data={}){
-  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000)
+ // Every surface reads the saved recipe, even if the menu has since changed.
+ function lineDetails(line){
+  const details=line.details||[]
+  if(!line.recipe||details.some(s=>s.startsWith('من تحت لفوق · ')))return details
+  // The stored recipe includes any extras. List them once, as extras.
+  const extras=details.find(s=>s.startsWith('إضافات · '))?.slice('إضافات · '.length)
+  const suffix=extras?'، '+extras:''
+  const base=suffix&&line.recipe.endsWith(suffix)?line.recipe.slice(0,-suffix.length):line.recipe
+  return ['المكونات · '+base,...details]
+ }
+ async function request(path,data){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),path==='admin/product'?25000:12000)
   try{
    const r=await fetch('/api/mama?route='+encodeURIComponent(path),{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctrl.signal})
-   const result=await r.json()
-   if(!r.ok)throw Object.assign(Error(result.error||'مقدرناش نكمّل العملية.'),{status:r.status})
+   const result=await r.json().catch(()=>null)
+   if(!r.ok||!result)throw Object.assign(Error(result?.error||'تعذّر الاتصال بالمحل. حاول تاني.'),{status:r.ok?502:r.status})
    return result
   }catch(e){
    if(e.status)throw e
-   throw Error('الاتصال بالمحل مش متاح دلوقتي.')
+   throw Error('تعذّر الاتصال بالمحل. حاول تاني.')
   }finally{clearTimeout(timer)}
+ }
+ async function api(path,data={}){
+  try{return await request(path,data)}
+  catch(err){
+   // Never blindly replay order creation, product edits, or shift changes.
+   if(!['admin/list','shop','status','admin/menu','admin/change'].includes(path)
+     ||(err.status&&err.status<500)||navigator.onLine===false)throw err
+   await new Promise(resolve=>setTimeout(resolve,650))
+   return request(path,data)
+  }
  }
  let mark
  async function logo(){
@@ -50,11 +70,11 @@ const TicketUI=(()=>{
    x+=unit
   }
  }
- async function image(o){
+ async function renderReceipt(o){
   const [brand]=await Promise.all([logo(),document.fonts.load('700 16px Alex','ماما برجر'),document.fonts.load('800 22px Alex','123'),document.fonts.load('400 14px Alex','الطلب'),document.fonts.load('48px Tall','0123')])
   const c=document.createElement('canvas'),ctx=c.getContext('2d')
   const ink='#191814',soft='#554f44',gold='#ffbe23',width=380
-  const ops=[]
+  const ops=[],cuts=[]
   const localize=english&&window.mamaReceiptText||String
   function font(size,weight=500,family='Alex'){return weight+' '+size+'px '+family+', Tahoma, sans-serif'}
   function text(s,x,y,size,align='right',weight=500,color=ink,max=332,family='Alex',direction='rtl',verbatim=false){
@@ -122,16 +142,18 @@ const TicketUI=(()=>{
    text(line.unit??'—',105,y,14,'center',550,ink,46)
    text(line.unit==null?'—':line.unit*line.qty,23,y,15,'left',750,ink,53)
    y+=24
-   for(const detail of line.details)y=wrap(detail,y)
+   for(const detail of lineDetails(line))y=wrap(detail,y)
    if(line.unit===null)y=wrap('سعر الوحدة عند الكاشير',y)
    else if(line.manual)y=wrap('سعر الوحدة بمعرفة الكاشير',y)
    dashed(y-2)
+   cuts.push(y+3)
    y+=21
   }
   if(o.note){
    text('ملاحظات الطلب',357,y,14,'right',750)
    y=wrap(o.note,y+23,332,13,450,soft,357,true)
    dashed(y)
+   cuts.push(y+3)
    y+=20
   }
   y+=4
@@ -158,7 +180,12 @@ const TicketUI=(()=>{
   for(let x=width;x>=0;x-=10){ctx.lineTo(x,height-5);ctx.lineTo(x-5,height)}
   ctx.closePath();ctx.fill()
   ops.forEach(draw=>draw())
-  return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG')),'image/png'))
+  cuts.push(height)
+  return {canvas:c,cuts:cuts.map(v=>v*scale)}
  }
- return {esc,fmt,stamp,time,api,image}
+ async function image(o){
+  const {canvas}=await renderReceipt(o)
+  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG')),'image/png'))
+ }
+ return {esc,fmt,stamp,time,api,image,renderReceipt,lineDetails}
 })()

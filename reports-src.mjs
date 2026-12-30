@@ -2,14 +2,21 @@ import {zipSync,strToU8} from 'fflate'
 const {api:call,fmt:money,esc:safe}=TicketUI
 const get=id=>document.getElementById(id)
 const when=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short',timeZone:'Africa/Cairo'})
-let pages=[null],next=null,pending=false
+let pages=[null],next=null,pending=false,archive=[]
+get('ledger').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-print]')
+ if(!btn)return
+ const o=archive.find(t=>t.id===Number(btn.closest('details').dataset.id))
+ if(o)ReceiptPrint.run(o,btn.dataset.print)
+})
 async function view(before){
  if(pending)return
  pending=true
  try{
   const r=await call('admin/archive',{before})
+  archive=r.orders
   next=r.more?r.orders.at(-1).id:null
-  get('ledger').innerHTML=r.orders.map(o=>'<details><summary><bdi>#'+orderNo(o.id)+'</bdi><span>'+when.format(o.created)+'</span><span>'+safe(orderStates[o.status])+'</span><b>'+money(o.total)+'</b></summary><p>'+safe(serviceText(o))+'</p>'+o.lines.map(l=>'<p>'+l.qty+' × '+safe(l.name)+' · '+safe(l.details.join(' / '))+' · '+money(l.unit===null?null:l.qty*l.unit)+'</p>').join('')+(o.note?'<p>'+safe(o.note)+'</p>':'')+(o.reason?'<p>'+safe(o.reason)+'</p>':'')+'</details>').join('')||'مفيش طلبات مسجلة'
+  get('ledger').innerHTML=r.orders.map(o=>'<details data-id="'+o.id+'"><summary><bdi>#'+orderNo(o.id)+'</bdi><span>'+when.format(o.created)+'</span><span>'+safe(orderStates[o.status])+'</span><b>'+money(o.total)+'</b></summary><p>'+safe(serviceText(o))+'</p>'+o.lines.map(l=>'<p>'+l.qty+' × '+safe(l.name)+' · '+safe(TicketUI.lineDetails(l).join(' / '))+' · '+money(l.unit===null?null:l.qty*l.unit)+'</p>').join('')+(o.note?'<p>'+safe(o.note)+'</p>':'')+(o.reason?'<p>'+safe(o.reason)+'</p>':'')+ReceiptPrint.controls(o)+'</details>').join('')||'مفيش طلبات مسجلة'
   get('recordPage').textContent='صفحة '+pages.length
   get('backPage').disabled=pages.length===1
   get('nextPage').disabled=!r.more
