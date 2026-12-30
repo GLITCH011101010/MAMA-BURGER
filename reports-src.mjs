@@ -2,7 +2,7 @@ import {zipSync,strToU8} from 'fflate'
 const {api:call,fmt:money,esc:safe}=TicketUI
 const get=id=>document.getElementById(id)
 const when=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short',timeZone:'Africa/Cairo'})
-let pages=[null],next=null,pending=false,archive=[]
+let pages=[null],next=null,pending=false,archive=[],revision=0
 get('ledger').addEventListener('click',e=>{
  const btn=e.target.closest('[data-print]')
  if(!btn)return
@@ -11,9 +11,11 @@ get('ledger').addEventListener('click',e=>{
 })
 async function view(before){
  if(pending)return
+ const started=revision
  pending=true
  try{
   const r=await call('admin/archive',{before})
+  if(started!==revision)return
   archive=r.orders
   next=r.more?r.orders.at(-1).id:null
   get('ledger').innerHTML=r.orders.map(o=>'<details data-id="'+o.id+'"><summary><bdi>#'+orderNo(o.id)+'</bdi><span>'+when.format(o.created)+'</span><span>'+safe(orderStates[o.status])+'</span><b>'+money(o.total)+'</b></summary><p>'+safe(serviceText(o))+'</p>'+o.lines.map(l=>'<p>'+l.qty+' × '+safe(l.name)+' · '+safe(TicketUI.lineDetails(l).join(' / '))+' · '+money(l.unit===null?null:l.qty*l.unit)+'</p>').join('')+(o.note?'<p>'+safe(o.note)+'</p>':'')+(o.reason?'<p>'+safe(o.reason)+'</p>':'')+ReceiptPrint.controls(o)+'</details>').join('')||'مفيش طلبات مسجلة'
@@ -23,8 +25,16 @@ async function view(before){
   get('ledger').scrollTop=0
   get('recordsMsg').textContent=''
  }catch(e){get('recordsMsg').textContent=e.message}
- finally{pending=false}
+ finally{pending=false;if(started!==revision)view(null)}
 }
+function resetArchive(){
+ revision++
+ pages=[null];next=null;archive=[]
+ get('ledger').replaceChildren()
+ get('backPage').disabled=get('nextPage').disabled=true
+ if(document.querySelector('.records').open)view(null)
+}
+document.addEventListener('archive-cleared',resetArchive)
 get('backPage').onclick=()=>{if(!pending&&pages.length>1){pages.pop();view(pages.at(-1))}}
 get('nextPage').onclick=()=>{if(!pending&&next){pages.push(next);view(next)}}
 document.querySelector('.records').ontoggle=e=>{if(e.target.open){pages=[null];view(null);usage()}}

@@ -97,6 +97,7 @@
   'تعذّر الاتصال بالمحل. حاول تاني.':'Unable to reach the restaurant. Try again.',
   'الاتصال بالمحل مش متاح دلوقتي.':'Unable to reach the restaurant right now.',
   'مقدرناش نكمّل العملية.':'We couldn’t complete this request.','تعذر إتمام العملية.':'Please try again.',
+  'تفاصيل الفاتورة مبقتش متاحة.':'Receipt details are no longer available.',
   'المكونات':'Ingredients','بنتأكد من استقبال الطلبات…':'Checking if ordering is available…',
   'اتصال الكاشير متوقف مؤقتًا. سلتك محفوظة.':'The cashier is temporarily offline. Your cart is saved.',
   'بنعيد الاتصال بالمحل. سلتك محفوظة.':'Reconnecting to the restaurant. Your cart is saved.',

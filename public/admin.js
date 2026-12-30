@@ -32,6 +32,7 @@ function card(o){
  (action?'<div class="line actionsAdmin"><button class="pill black" data-action="'+action[0]+'">'+action[1]+'</button>'+(o.status==='pending'?'<button class="reject" data-action="rejected">رفض</button>':'')+'</div>':'')+ReceiptPrint.controls(o)+'</article>'
 }
 function draw(force=false){
+ $('#clearHistory').hidden=filter!=='past'
  const query=$('#search').value.trim().replace(/[٠-٩]/g,n=>'٠١٢٣٤٥٦٧٨٩'.indexOf(n)).replace(/^#/,'')
  const visible=tickets.filter(o=>filterOrder(o,filter)&&orderNo(o.id).includes(query))
  const hash=JSON.stringify([filter,query,tickets.map(o=>[o.id,o.updated,o.status])])
@@ -217,6 +218,74 @@ document.querySelector('#logout').onclick=async e=>{
  try{await api('logout',{station});localStopped=true;localStorage.removeItem('mama-open');location.replace('/admin')}
  catch(err){warn(err.message);$('#logout').disabled=false}
 }
+function setupClearing(){
+ const dialog=$('#clearRecords'),form=$('#clearForm'),confirmBtn=$('#confirmClear')
+ const password=$('#clearPassword'),cancel=$('#cancelClear'),error=$('#clearError')
+ const summary=$('#clearSummary'),auth=$('#clearAuth')
+ let scope,preview,running=false,request=0
+ async function show(scopeName){
+  if(dialog.open||running)return
+  const turn=++request
+  scope=scopeName
+  const archive=scope==='archive'
+  preview=null
+  confirmBtn.disabled=auth.hidden=true
+  password.value=error.textContent=''
+  $('#clearTitle').textContent=archive?'مسح الأرشيف والمبيعات؟':'مسح سجل الطلبات؟'
+  $('#clearNote').textContent=archive?
+   'هيتم مسح كل الطلبات المستلمة والمرفوضة من كل صفحات الأرشيف وتقارير Excel الجديدة. السجل هيفضل زي ما هو. لو محتاج نسخة، الغِ المسح ونزّل Excel الأول.':
+   'هيتم مسح كل الطلبات المستلمة والمرفوضة من السجل على كل أجهزة الكاشير، حتى اللي مش ظاهرة في البحث. الأرشيف والمبيعات هيفضلوا زي ما هم.'
+  summary.textContent='بنراجع الطلبات…'
+  dialog.showModal()
+  try{
+   const data=await api('admin/clear-preview',{scope})
+   if(turn!==request||!dialog.open)return
+   if(!data.count){summary.textContent='مفيش طلبات منتهية للمسح.';return}
+   preview=data
+   summary.textContent='عدد الطلبات · '+data.count+(archive?'   |   المبيعات · '+fmt(data.amount):'')
+   confirmBtn.disabled=auth.hidden=false
+   password.focus()
+  }catch(e){if(turn===request)summary.textContent=e.message}
+ }
+ cancel.onclick=()=>dialog.close()
+ dialog.oncancel=e=>{if(running)e.preventDefault()}
+ dialog.onclose=()=>{request++;password.value='';preview=null}
+ for(const button of document.querySelectorAll('[data-clear]'))button.onclick=()=>show(button.dataset.clear)
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(!preview||running||confirmBtn.disabled)return
+  running=true
+  error.textContent=''
+  confirmBtn.disabled=cancel.disabled=password.disabled=true
+  confirmBtn.textContent='جارٍ المسح…'
+  const count=preview.count
+  try{
+   await api('admin/clear',{scope,confirm:'clear-'+scope,version:preview.version,password:password.value})
+   dialog.close()
+   const msg=scope==='archive'?$('#archiveCleared'):$('#historyCleared')
+   msg.textContent='تم المسح · عدد الطلبات '+count
+   setTimeout(()=>{msg.textContent=''},6000)
+   if(scope==='history'){
+    version++
+    tickets=tickets.filter(live)
+    seenVersion=-1
+    draw(true)
+   }else document.dispatchEvent(new Event('archive-cleared'))
+   list()
+  }catch(err){
+   error.textContent=err.status?err.message:'الاتصال انقطع. راجع الطلبات قبل ما تحاول تاني.'
+   if(err.status!==401){preview=null;auth.hidden=true}
+   list()
+  }finally{
+   running=cancel.disabled=password.disabled=false
+   password.value=''
+   confirmBtn.disabled=!preview
+   confirmBtn.textContent='تأكيد المسح'
+   if(dialog.open&&preview)password.focus()
+  }
+ }
+}
+setupClearing()
 const publicUrl=location.origin+'/'
 $('#wifiUrl').href=publicUrl;$('#wifiUrl').textContent=publicUrl
 $('#localMenu').ontoggle=async()=>{

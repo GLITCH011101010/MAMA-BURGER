@@ -21,6 +21,7 @@ const Checkout=(()=>{
  function save(key,o){
   const list=read(keyName,history)
   const i=list.findIndex(x=>x.key===key)
+  if(o.cleared&&i>=0)o={...list[i].order,status:o.status,updated:o.updated}
   if(i<0)list.unshift({key,order:o})
   else if(list[i].order.updated<=o.updated)list[i].order=o
   history=list.filter((x,i)=>i<12||active(x.order))
@@ -134,6 +135,10 @@ const Checkout=(()=>{
  function receipt(key,keep=false){
   const o=history.find(x=>x.key===key)?.order
   if(!o)return
+  if(o.cleared){
+   render(key,heading('طلب رقم <bdi>#'+orderNo(o.id)+'</bdi>')+'<div class="empty"><p>'+esc(label(o))+'</p><p>تفاصيل الفاتورة مبقتش متاحة.</p><button data-close>إغلاق</button></div>')
+   return
+  }
   const msg={pending:'طلبك وصل للمحل. هنحدّث الحالة هنا تلقائيًا.',approved:'المحل وافق على طلبك وبدأ تحضيره.',ready:'ورّي رقم الطلب للكاشير عشان تستلمه.',done:'بالهنا والشفا!',rejected:o.reason}
   const prev=keep?$('.cartBody')?.scrollTop:0
   const description=o.lines.map(l=>l.qty+' × '+l.name+' '+fmt(l.unit==null?null:l.unit*l.qty)+' '+lineDetails(l).join(' · ')).join('، ')+' · الإجمالي '+fmt(o.total)

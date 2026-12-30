@@ -79,62 +79,55 @@ function softScale(k){
  if(k>1-edge)return 1-(1-k)*(1-k)/(2*edge*(1-edge))
  return (k-edge/2)/(1-edge)
 }
-// Launch on a threshold, then let the compositor finish the trip even
-// when scrolling stops. Reverse the same timeline if the user turns back.
-const jet=bagButton.querySelector('.jet'),navRow=$('#nav')
-let docked,flights=[],flightLayout=''
-function flyCart(y,reset=false){
- const atRight=geometry.still||y>=(docked?3:12)
- if(!reset&&atRight===docked)return
- docked=atRight
- bagButton.classList.toggle('returnFlight',!atRight)
- for(const a of flights){
+// The cart changes sides once per scroll direction. Reversing an
+// in-flight transition preserves its position, even on a quick flick.
+const menuButton=$('.mobileMenu')
+let docked,cartMotion=[],cartLayout=''
+function positionCart(y,reset=false){
+ const next=geometry.still||y>=(docked?3:12)
+ if(!reset&&next===docked)return
+ docked=next
+ for(const a of cartMotion){
   const end=a.effect.getTiming().duration
-  if(reset||(atRight?a.currentTime>=end:a.currentTime<=0)){
+  if(reset||(next?a.currentTime>=end:a.currentTime<=0)){
    a.pause()
-   a.currentTime=atRight?end:0
+   a.currentTime=next?end:0
   }else{
-   a.playbackRate=atRight?1:-1
+   a.playbackRate=next?1:-1
    a.play()
   }
  }
 }
-function measureFlight(bag,h,gap){
- // Only read the stationary slots. Animations on children don't affect them.
- const left=tools.offsetLeft
- const dx=left-bag.left,shift=bag.width+gap
- const navShift=navRow.offsetWidth?Math.max(0,left+tools.offsetWidth+shift+gap-navRow.offsetLeft):0
- const key=[dx,shift,navShift,h,bag.height,geometry.still].join()
- if(key===flightLayout)return
- flightLayout=key
- flights.forEach(a=>a.cancel())
- flights=[]
+function measureCart(bag,logo,h){
+ const dx=logo.right-bag.right,shift=bag.left-tools.offsetLeft
+ const key=[dx,shift,h,bag.height,geometry.still].join()
+ if(key===cartLayout)return
+ cartLayout=key
+ cartMotion.forEach(a=>a.cancel())
+ cartMotion=[]
  if(!geometry.still&&bagButton.animate){
-  const duration=Math.min(630,430+Math.abs(dx)*.17)
-  const arc=(Math.max(tools.offsetHeight,innerWidth>900?navRow.offsetHeight:0)+bag.height)/2+9
-  const bagFrames=[],toolsFrames=[],navFrames=[],flameFrames=[]
-  const move=(x,y=0)=>x+'px '+y+'px'
-  for(let i=0;i<=40;i++){
-   const p=i/40,along=ease((p-.16)/.68)
-   const dive=ease(p/.18)*ease((1-p)/.18)
-   const angle=10*Math.sin(p*2*Math.PI)*dive
-   const power=ease((p-.16)/.14)*ease((.84-p)/.18)
-   bagFrames.push({translate:move(dx*(1-along),dive*(arc+9*Math.sin(Math.PI*p))),rotate:angle+'deg'})
-   toolsFrames.push({translate:move(shift*(1-ease((p-.2)/.44)))})
-   navFrames.push({translate:move(navShift*(1-ease((p-.28)/.46)))})
-   flameFrames.push({opacity:power,scale:(.2+power*(.73+.12*Math.sin(i*1.6)))+' 1'})
+  const duration=Math.min(560,370+dx*.16)
+  const arc=(h+bag.height)/2+5
+  const cartFrames=[],controls=[]
+  for(let i=0;i<=36;i++){
+   const t=i/36
+   const progress=ease((t-.04)/.79)
+   const lift=ease(t/.26)*ease((1-t)/.24)
+   // Glide below the controls, becoming slightly smaller at mid-arc.
+   const height=lift*(arc+8*Math.sin(Math.PI*t))
+   cartFrames.push({translate:dx*(1-progress)+'px '+height+'px',scale:String(1-.12*lift)})
+   controls.push({translate:shift*(1-ease((t-.11)/.45))+'px 0'})
   }
-  for(const [el,frames] of [[bagButton,bagFrames],[tools,toolsFrames],[jet,flameFrames],[navRow,navFrames]]){
-   if(el!==navRow||navShift)flights.push(el.animate(frames,{duration,fill:'both'}))
-  }
+  const timing={duration,fill:'both'}
+  cartMotion.push(bagButton.animate(cartFrames,timing),tools.animate(controls,timing))
+  if(menuButton.offsetWidth)cartMotion.push(menuButton.animate(controls,timing))
  }
- flyCart(scrollY,true)
+ positionCart(scrollY,true)
 }
 function alignHeader(){
  const logo=logoSlot.getBoundingClientRect(),target=mark.getBoundingClientRect()
  const bag=bagSlot.getBoundingClientRect()
  if(!target.width||!logo.width)return
- const gap=parseFloat(getComputedStyle($('.headrow')).columnGap)||0
  const rtl=getComputedStyle(header).direction==='rtl'
  const edge=rtl?'right':'left'
  const y=scrollY,h=header.clientHeight,bottom=target.bottom+y
@@ -153,7 +146,7 @@ function alignHeader(){
    menuAt,friesAt,
    bottomAt:root.scrollHeight-innerHeight-40,still:reduced.matches
  }
- measureFlight(bag,h,gap)
+ measureCart(bag,logo,h)
  if(geometry.still&&!mark.firstElementChild)mark.append(brand.querySelector('svg').cloneNode(true))
  if(!geometry.still&&mark.firstElementChild)mark.replaceChildren()
  const changed=!previous||previous.still!==geometry.still||
@@ -209,7 +202,7 @@ function navState(immediate=false){
  const g=geometry
  if(!g)return
  const y=Math.max(0,scrollY),solid=y>0
- flyCart(y)
+ positionCart(y)
  if(solid!==wasSolid){
    header.classList.toggle('solid',solid)
    wasSolid=solid
