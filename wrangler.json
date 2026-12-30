@@ -1,0 +1,26 @@
+{
+  "name": "mama-burger-menu",
+  "main": "worker.js",
+  "compatibility_date": "2026-01-15",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/admin",
+      "/admin/*",
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mama-burger-orders",
+      "database_id": "65454d6e-f6b8-4039-9dc9-7d73e3f5c9f3"
+    }
+  ]
+}

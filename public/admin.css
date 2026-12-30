@@ -61,3 +61,16 @@ label input{margin-top:8px}
 #wifiUrl{display:block;overflow-wrap:anywhere;color:#6f3600;text-decoration:underline}
 #localMenu [hidden]{display:none!important}
 @media(max-width:420px){#logout{font-size:.8rem;padding:10px}.adminBar .desk{gap:8px}.adminBar .identity svg{max-width:84px}}
+
+.records{margin:16px 0;padding:14px 18px;background:white;border:1px solid #e6dfd4;border-radius:18px;font-size:14px}
+.records summary{cursor:pointer;font-weight:750}
+.reports{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px}
+.reports h2,.reports p{margin:0 0 6px}
+.reports p,#usageText{font-size:12px;color:#66594a;line-height:1.9}
+#usageText{background:#f8f6ef;margin:12px 0;padding:10px;border-radius:10px}
+#usageText.danger,#limitWarning:not(:empty){padding:12px;color:#842413;background:#ffe4bf;border-radius:12px;margin-block:10px}
+#ledger{max-height:52vh;overflow:auto}
+#ledger details{padding:12px 0;border-bottom:1px solid #eee}
+#ledger summary{display:grid;grid-template-columns:1fr 2fr 1fr 1fr;gap:8px;align-items:center;font-size:13px}
+#ledger p{margin:7px 0;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:570px){#ledger summary{grid-template-columns:1fr 1.6fr}.records{padding:12px}.reports h2{font-size:18px}}
