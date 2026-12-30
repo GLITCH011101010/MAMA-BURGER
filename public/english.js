@@ -158,9 +158,9 @@
   return trimmed===text?output:text.replace(trimmed,()=>output)
  }
  window.mamaReceiptText=localize
- document.title='Mama Burger | Port Said'
+ document.title='Mama Burger Menu | Port Said, Egypt'
  const description=document.querySelector('meta[name=description]')
- if(description)description.content='Explore Mama Burger in Port Said. Choose a burger, build your own and browse the fries menu.'
+ if(description)description.content='Explore the Mama Burger menu and prices in Port Said. Choose burgers and fries or build your own burger at El Garage Mall, Tarh El Bahr Street.'
  const attrs=['aria-label','title','alt','placeholder']
  function attribute(el,key){
   const original=el.getAttribute(key)

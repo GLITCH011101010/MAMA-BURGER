@@ -2,3 +2,5 @@ User-agent: *
 Disallow: /admin
 Disallow: /api/mama?route=desk
 Disallow: /api/mama?route=admin
+
+Sitemap: https://mama-burger-menu.glitch-ps.workers.dev/sitemap.xml

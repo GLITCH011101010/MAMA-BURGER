@@ -31,6 +31,7 @@ export default {async fetch(req,env,ctx){
  const handler=createHandler(async()=>connect(env.DB,stats),env)
  const response=await handler(req)
  const h=new Headers(response.headers)
+ if(url.pathname.startsWith('/admin')||url.searchParams.get('route')==='desk')h.set('X-Robots-Tag','noindex, nofollow')
  h.set('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; base-uri 'self'; form-action 'self'")
  h.set('Permissions-Policy','camera=(), microphone=(), geolocation=()')
  if(Math.random()<0.05)ctx.waitUntil(env.DB.prepare('INSERT INTO counts VALUES(?,?,?,?) ON CONFLICT(day) DO UPDATE SET requests=requests+20,reads=reads+excluded.reads,writes=writes+excluded.writes').bind(day(),20,stats.reads*20+1,stats.writes*20+1).run().catch(()=>{}))
