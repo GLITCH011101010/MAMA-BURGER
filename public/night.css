@@ -67,10 +67,6 @@
 [data-theme=dark] .bigWords{color:color-mix(in srgb,var(--fbg) 90%,#fff)}
 [data-theme=dark] .variants button{background:var(--surface);border-color:#807159}
 [data-theme=dark] .variants button[aria-pressed=true]{background:#443018;border-color:var(--gold);color:var(--text)}
-@media(max-width:900px){
- [data-theme=dark] nav{background:#171511;box-shadow:0 15px 20px #0006}
- [data-theme=dark] nav>*{border-color:var(--line)}
-}
 @media(max-width:569px),(max-width:760px) and (min-height:641px){
  [data-theme=dark] .hero{background:radial-gradient(ellipse 81% 47% at 50% 30%,#77461d,#422814 47%,transparent 90%),#151310}
 }

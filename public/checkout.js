@@ -205,7 +205,6 @@ const Checkout=(()=>{
    $('#gateMessage').textContent=reason==='network'?'هنتأكد من حالة المحل تلقائيًا لما الاتصال يرجع.':'المنيو هيفتح تلقائيًا أول ما نبدأ نستقبل طلبات.'
   }
   if(!changed)return
-  if(header.classList.contains('open'))mobileMenu(false)
   const modal=$('dialog[open]')
   if(modal&&(modal!==cart||['cart','review','retry'].includes(viewing)))closeCurrent(false)
   clearTimeout(toastTimer)

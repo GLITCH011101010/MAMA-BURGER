@@ -81,7 +81,6 @@ function softScale(k){
 }
 // The cart changes sides once per scroll direction. Reversing an
 // in-flight transition preserves its position, even on a quick flick.
-const menuButton=$('.mobileMenu')
 let docked,cartMotion=[],cartLayout=''
 function positionCart(y,reset=false){
  const next=geometry.still||y>=(docked?3:12)
@@ -120,7 +119,6 @@ function measureCart(bag,logo,h){
   }
   const timing={duration,fill:'both'}
   cartMotion.push(bagButton.animate(cartFrames,timing),tools.animate(controls,timing))
-  if(menuButton.offsetWidth)cartMotion.push(menuButton.animate(controls,timing))
  }
  positionCart(scrollY,true)
 }
@@ -241,11 +239,6 @@ addEventListener('resize',alignHeader)
 addEventListener('pageshow',alignHeader)
 document.fonts?.ready.then(alignHeader)
 addEventListener('scroll',navState,{passive:true})
-function mobileMenu(on){
- header.classList.toggle('open',on)
- $('.mobileMenu').setAttribute('aria-expanded',on)
- $('.mobileMenu').innerHTML=icon(on?'close':'bars')
-}
 const groups={all:'الكل',beef:'لحمة',chicken:'فراخ وميكس'}
 const safeText=TicketUI.esc
 const burgerCopy=b=>safeText([b.desc||delicious(b.protein),delicious(b.filling)].filter(Boolean).join('، '))
@@ -373,14 +366,11 @@ show.addEventListener('pointerup',e=>{
  sideStart=null
 })
 addEventListener('keydown',e=>{
- if(e.key==='Escape')mobileMenu(false)
  if(show.open&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();shiftSide(e.key==='ArrowRight'?-1:1)}
 })
 $$('dialog').forEach(d=>d.addEventListener('cancel',e=>{e.preventDefault();closeCurrent()}))
 document.addEventListener('click',e=>{
  const el=e.target.closest('button,a')
- if(el?.classList.contains('mobileMenu'))return mobileMenu(!header.classList.contains('open'))
- if(header.classList.contains('open'))mobileMenu(false)
  if(e.target===cart&&e.clientX>cart.getBoundingClientRect().right)return closeCurrent()
  if(!el)return
  const d=el.dataset

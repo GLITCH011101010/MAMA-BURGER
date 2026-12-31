@@ -7,7 +7,7 @@
   'ماما برجر الرئيسية':'Mama Burger home','القائمة الرئيسية':'Main navigation','الرئيسية':'Home',
   'البرجر':'Burgers','الفرايز':'Fries','من الصفر':'Build your own','تواصل معانا':'Contact',
   'بورسعيد':'Port Said','الوضع الليلي':'Dark mode','تفعيل الوضع الليلي':'Use dark mode',
-  'تفعيل الوضع النهاري':'Use light mode','السلة':'Cart','فتح القائمة':'Open menu','إغلاق القائمة':'Close menu',
+  'تفعيل الوضع النهاري':'Use light mode','السلة':'Cart',
   'برجرك':'Your burger,','على مزاجك':'your way','ركّبه من الصفر':'Build your own',
   'اختار من المنيو':'See menu','ابدأ تركيب برجرك':'Build your burger',
   'برجر ماما بقطعتين سماش وجبنة ومخلل وبصل مكرمل':'Mama double smash burger with cheese, pickles and caramelized onions',
@@ -203,7 +203,7 @@
    else for(const child of change.addedNodes)if(child.isConnected)translate(child)
   }
  })
- for(const node of document.querySelectorAll('#themeToggle,.mobileMenu,.filters,#products,#friesProducts,#studio,#show,#cart,#toast,#myTickets,#shopGate')){
+ for(const node of document.querySelectorAll('#themeToggle,.filters,#products,#friesProducts,#studio,#show,#cart,#toast,#myTickets,#shopGate')){
   observer.observe(node,{childList:true,subtree:true,attributeFilter:attrs})
  }
 })()
