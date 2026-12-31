@@ -92,7 +92,6 @@
 <link rel="stylesheet" href="order.css">
 <link rel="stylesheet" href="composer.css">
 <link rel="stylesheet" href="night.css">
-<script defer src="/api/mama?route=catalog"></script>
 <script defer src="menu.js"></script>
 <script defer src="tickets.js"></script>
 <script defer src="ticket-ui.js"></script>
@@ -143,7 +142,16 @@
 <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></symbol>
 </defs>
 </svg>
-<header id="header">
+<section id="shopGate" aria-labelledby="gateTitle">
+ <svg class="gateLogo" viewBox="0 0 858 294" aria-hidden="true" dir="ltr"><use href="#logo" x="-94" width="356" height="294"/><use href="#word" x="203" y="22" width="653" height="249"/></svg>
+ <div class="gateSign">
+  <h2 id="gateTitle" role="status">بنتأكد من حالة المحل…</h2>
+  <p id="gateMessage">المنيو هيفتح تلقائيًا أول ما نبدأ نستقبل طلبات.</p>
+  <button type="button" class="pill" data-retryshop>إعادة التحقق</button>
+  <button type="button" id="gateHistory" data-history hidden>فواتيري السابقة</button>
+ </div>
+</section>
+<header id="header" hidden>
  <div class="wrap headrow">
  <div class="brandDock">
  <a href="#home" class="brand" aria-label="ماما برجر الرئيسية">
@@ -169,7 +177,7 @@
  </div>
  </div>
 </header>
-<main>
+<main hidden>
  <section class="hero noise" id="home">
  <div class="wrap heroRow">
  <div class="intro">
@@ -180,7 +188,6 @@
  <button class="pill black" data-build><svg class="ico"><use href="#layer"/></svg>ركّبه من الصفر</button>
  <a class="pill outline" href="#menu"><svg class="ico"><use href="#book"/></svg>اختار من المنيو</a>
  </div>
- <p id="browseNotice" role="status" hidden></p>
  </div>
  </div>
  <button class="food" data-build aria-label="ابدأ تركيب برجرك">
@@ -221,7 +228,7 @@
  </div>
  </section>
 </main>
-<footer id="contact">
+<footer id="contact" hidden>
  <div class="wrap contactWrap">
   <div class="contactGrid">
    <div class="contactIdentity">

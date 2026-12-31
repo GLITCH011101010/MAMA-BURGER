@@ -14,7 +14,13 @@
   'منيو البرجر':'Burgers','فلترة البرجر':'Filter burgers','منيو الفرايز':'Fries',
   'الكل':'All','لحمة':'Beef','فراخ وميكس':'Chicken & mixed','زي المنيو':'Choose','اختارها':'Choose',
   'مفيش أصناف متاحة في القسم ده حاليًا.':'No items available in this section right now.',
-  'تقدر تتصفّح المنيو. استقبال الطلبات متوقف حاليًا.':'Browse the menu while ordering is paused.',
+  'بنتأكد من حالة المحل…':'Checking store hours…',
+  'المنيو هيفتح تلقائيًا أول ما نبدأ نستقبل طلبات.':'The menu will open automatically when we start taking orders.',
+  'المحل مغلق':'We’re closed',
+  'الاستقبال متوقف مؤقتًا':'Ordering is paused',
+  'بنعيد الاتصال بالمحل':'Reconnecting to the store',
+  'هنتأكد من حالة المحل تلقائيًا لما الاتصال يرجع.':'We’ll check again automatically when the connection returns.',
+  'إعادة التحقق':'Check again',
   'مش قادرين نتصل بالمحل':'Unable to reach the restaurant.',
   'إغلاق':'Close','عرض السلة':'View cart','حفظ التعديل':'Save','أضف للسلة':'Add to cart',
   'قلّل الكمية':'Decrease quantity','زوّد الكمية':'Increase quantity',
@@ -197,7 +203,7 @@
    else for(const child of change.addedNodes)if(child.isConnected)translate(child)
   }
  })
- for(const node of document.querySelectorAll('#themeToggle,.mobileMenu,.filters,#products,#friesProducts,#studio,#show,#cart,#toast,#myTickets,#browseNotice')){
+ for(const node of document.querySelectorAll('#themeToggle,.mobileMenu,.filters,#products,#friesProducts,#studio,#show,#cart,#toast,#myTickets,#shopGate')){
   observer.observe(node,{childList:true,subtree:true,attributeFilter:attrs})
  }
 })()

@@ -9,6 +9,7 @@ if(!station){
 let filter='live',tickets=[],open=false,mine=false,working=false,fetching=false,stampLast='',rejectId
 const live=o=>['pending','approved','ready'].includes(o.status)
 const filterOrder=(o,tab)=>tab==='live'?live(o):tab==='past'?!live(o):o.status===tab
+function notifyGuests(){try{localStorage.setItem('mama-shift-notice',String(Date.now()))}catch{}}
 const signal=(on,err='')=>{
  open=on
  $('#signal').textContent=err||(on?(mine?'مفتوح · الجهاز ده بيستقبل الطلبات':'مفتوح من جهاز تاني'):'مغلق · الطلبات الجديدة متوقفة')
@@ -16,7 +17,7 @@ const signal=(on,err='')=>{
  $('#signal').classList.toggle('reconnecting',!!err)
  $('#toggle').textContent=on?'إغلاق الاستقبال':'فتح استقبال الطلبات'
  $('#toggle').disabled=!!err||working
- $('#guide').textContent=err?'سيب اللوحة مفتوحة. هنحاول تاني من غير ما تحتاج تحدّث الصفحة.':on?'سيب الكاشير مفتوح. زر الإغلاق بيوقف الطلبات فورًا، ولو الاتصال انقطع الاستقبال بيقف خلال دقيقتين ونص.':'المنيو متاح للتصفّح من أي مكان. افتح الاستقبال لما تكون جاهز للطلبات.'
+ $('#guide').textContent=err?'سيب اللوحة مفتوحة. هنحاول تاني من غير ما تحتاج تحدّث الصفحة.':on?'سيب الكاشير مفتوح. زر الإغلاق بيوقف الطلبات فورًا وبيخفي المنيو، ولو الاتصال انقطع الاستقبال بيقف خلال دقيقتين ونص.':'العملاء شايفين «المحل مغلق». افتح الاستقبال عشان المنيو يظهر والطلبات تشتغل.'
 }
 function warn(message=''){$('#problem').textContent=message}
 function card(o){
@@ -155,6 +156,7 @@ async function shift(action){
   if(mine)localStorage.setItem('mama-open','yes')
   validUntil=Date.now()+v.remaining
   signal(v.remaining>0)
+  notifyGuests()
   warn()
  }catch(e){
   uncertainShift=action
@@ -215,7 +217,7 @@ $('#toggle').onclick=()=>shift(open?'close':'open')
 document.querySelector('#logout').onclick=async e=>{
  if(!confirm('تسجّل خروج من الكاشير؟ لو الاستقبال مفتوح من هنا هنقفله.'))return
  e.currentTarget.disabled=true
- try{await api('logout',{station});localStopped=true;localStorage.removeItem('mama-open');location.replace('/admin')}
+ try{await api('logout',{station});notifyGuests();localStopped=true;localStorage.removeItem('mama-open');location.replace('/admin')}
  catch(err){warn(err.message);$('#logout').disabled=false}
 }
 function setupClearing(){

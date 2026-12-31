@@ -290,6 +290,7 @@ function restore(){
 }
 let orders=restore(),editAt=-1,toastTimer
 function updateCount(){
+ if(menuVersion<0)return
  try{localStorage.setItem('mama-order-1',JSON.stringify(orders))}catch{}
  $('#count').textContent=orders.reduce((t,i)=>t+i.qty,0)
 }

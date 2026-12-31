@@ -1,13 +1,13 @@
 'use strict'
 const Checkout=(()=>{
  const {api,esc,fmt,time,stamp,image,lineDetails}=TicketUI
- const demo=location.protocol==='file:',closedPage=document.body.hasAttribute('data-closed')
+ const demo=location.protocol==='file:'
  const keyName='mama-tickets-v2',retryName='mama-submitting-v2'
  const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
  const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
  let history=read(keyName,[]),info=read('mama-choices',{service:'here',table:'',note:''})
- let viewing='',sending=false,open=demo,checking=false,busy=false,blobUrl,renderId=0,expires=0,notice='',paused='بنتأكد من استقبال الطلبات…',lastCheck=0
+ let viewing='',sending=false,open=false,checking=false,busy=false,blobUrl,renderId=0,notice='',lastCheck=0
  const active=o=>['pending','approved','ready'].includes(o.status)
  const picker=$('#myTickets')
  const heading=(title,sub='')=>'<div class="cartTop line"><div><h2>'+title+'</h2>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+closeBtn+'</div>'
@@ -15,6 +15,7 @@ const Checkout=(()=>{
  function updateBadge(){
   const first=history.find(x=>active(x.order))
   picker.hidden=!first
+  $('#gateHistory').hidden=!!first||!history.length
   if(!first){picker.replaceChildren();return}
   picker.innerHTML=icon('ticket')+' طلباتي <bdi>#'+orderNo(first.order.id)+'</bdi><span>'+label(first.order)+'</span>'
  }
@@ -54,7 +55,8 @@ const Checkout=(()=>{
  }
  const oldOrders=()=>history.length?'<button class="past" data-history>'+icon('ticket')+' فواتيري السابقة</button>':''
  function showCart(){
-  if(!demo&&(!open||Date.now()-lastCheck>12000))shop()
+  if(!open)return
+  if(!demo&&Date.now()-lastCheck>12000)shop()
   editAt=-1
   const saved=read(retryName,null)
   if(saved)return recovery()
@@ -73,7 +75,7 @@ const Checkout=(()=>{
  function reviewCart(){
   const data=ticketData()
   if(!demo&&(!open||Date.now()-lastCheck>5000))shop()
-  let msg=open?'':paused
+  let msg=open?'':'استقبال الطلبات متوقف حاليًا. سلتك محفوظة.'
   try{validateTicket(data)}catch(err){msg=err.message}
   render('review',heading('راجع طلبك','الدفع عند الكاشير')+
   '<div class="cartBody"><div class="serviceReview">'+icon(info.service==='here'?'table':'bag')+esc(serviceText(data))+'</div>'+
@@ -87,7 +89,8 @@ const Checkout=(()=>{
  function received(key,o,ticket){
   save(key,o)
   if(read(retryName,null)?.key===key)localStorage.removeItem(retryName)
-  if(JSON.stringify(orders)===JSON.stringify(ticket.orders)){
+  if(JSON.stringify(menuVersion<0?read('mama-order-1',[]):orders)===JSON.stringify(ticket.orders)){
+   if(menuVersion<0)write('mama-order-1',[])
    orders=[];updateCount()
    info={service:'here',table:'',note:''}
    write('mama-choices',info)
@@ -96,7 +99,7 @@ const Checkout=(()=>{
   else pop('وصل طلبك رقم '+orderNo(o.id))
  }
  async function send(checkOnly=false){
-  if(sending)return
+  if(sending||!open&&!checkOnly)return
   const prior=read(retryName,null)
   const pending=prior||{ticket:ticketData(),key:newKey()}
   const {key,ticket}=pending
@@ -123,8 +126,8 @@ const Checkout=(()=>{
      reviewCart()
      $('.warn').textContent=e.status===404?'مفيش طلب مسجّل. تقدر تبعته دلوقتي.':e.message
     }
-    if(e.status===423)setClosed(true,e.message)
-    if(e.status===423||e.status===409)shop()
+    if(e.status===423)setClosed(true)
+    if(e.status===423||e.status===409)shop(true)
    }else if(cart.open)recovery('مش قادرين نأكد وصول الطلب. لما الاتصال يرجع، كمّل بنفس الطلب من غير ما يتكرر.')
   }finally{sending=false}
  }
@@ -186,24 +189,30 @@ const Checkout=(()=>{
    if($('.connect'))$('.connect').textContent=notice
   }finally{busy=false}
  }
- function setClosed(value,message){
-  const next=message||'استقبال الطلبات متوقف حاليًا. سلتك محفوظة.'
-  const changed=open===value||value&&paused!==next
-  paused=next
+ function setClosed(value,reason=''){
+  const changed=open===value
   open=!value
-  const note=$('#browseNotice')
-  if(note){
-   note.hidden=open
-   note.textContent=message||'تقدر تتصفّح المنيو. استقبال الطلبات متوقف حاليًا.'
+  $('#shopGate').hidden=open
+  for(const el of $$('body>header,body>main,body>footer'))el.hidden=value
+  if(open){
+   if(changed)requestAnimationFrame(alignHeader)
+   return
   }
-  if(changed&&viewing==='review'&&cart.open&&!sending){
-   const pos=$('#cart .cartBody')?.scrollTop||0
-   reviewCart()
-   $('#cart .cartBody').scrollTop=pos
+  const gate=$('#shopGate')
+  if(gate.dataset.reason!==reason){
+   gate.dataset.reason=reason
+   $('#gateTitle').textContent=reason==='network'?'بنعيد الاتصال بالمحل':reason==='interrupted'?'الاستقبال متوقف مؤقتًا':'المحل مغلق'
+   $('#gateMessage').textContent=reason==='network'?'هنتأكد من حالة المحل تلقائيًا لما الاتصال يرجع.':'المنيو هيفتح تلقائيًا أول ما نبدأ نستقبل طلبات.'
   }
-  if(changed&&typeof alignHeader==='function')requestAnimationFrame(alignHeader)
+  if(!changed)return
+  if(header.classList.contains('open'))mobileMenu(false)
+  const modal=$('dialog[open]')
+  if(modal&&(modal!==cart||['cart','review','retry'].includes(viewing)))closeCurrent(false)
+  clearTimeout(toastTimer)
+  $('#toast').classList.remove('on')
+  $('#toast').replaceChildren()
  }
- let alarm
+ let alarm,checkAgain=false
  function menuChanged(snapshot){
   const before=orders.length,former=orders.map(o=>findItem(o.id)?.name)
   const focus=document.activeElement?.id
@@ -234,29 +243,40 @@ const Checkout=(()=>{
  }
  // A stale browser timer isn't proof the cashier closed. Always ask the
  // server again, and leave the server's atomic admission check in charge.
- async function shop(){
-  if(checking||demo)return
+ async function shop(force=false){
+  if(demo)return
+  if(checking){if(force)checkAgain=true;return}
   checking=true
+  $('[data-retryshop]').disabled=true
   clearTimeout(alarm)
-  let delay=22000
+  let delay=8000
   try{
-   const s=await api('shop',closedPage?{}:{revision:menuVersion})
+   const s=await api('shop',{revision:menuVersion})
+   if(checkAgain)return
    lastCheck=Date.now()
-   expires=lastCheck+s.remaining
-   if(!closedPage&&s.catalog&&s.catalog.revision!==menuVersion&&!sending&&!read(retryName,null))menuChanged(s.catalog)
    if(s.remaining>0){
+    if(menuVersion<0){
+     if(!s.catalog)throw Error()
+     applyCatalog(s.catalog)
+     orders=restore()
+     updateCount()
+     renderMenu(currentGroup)
+     $('#friesProducts').innerHTML=fries.map(productCard).join('')||emptyGroup
+    }else if(s.catalog&&s.catalog.revision!==menuVersion&&!sending&&!read(retryName,null))menuChanged(s.catalog)
     if(!open)setClosed(false)
-    delay=Math.min(delay,Math.max(1500,s.remaining-3000))
+    delay=Math.min(delay,Math.max(1500,s.remaining))
    }else{
-    setClosed(true,s.interrupted?'اتصال الكاشير متوقف مؤقتًا. سلتك محفوظة.':'')
-    delay=s.interrupted||cart.open?5000:22000
+    setClosed(true,s.interrupted?'interrupted':'')
+    delay=s.interrupted?5000:12000
    }
   }catch{
-   if(expires<=Date.now())setClosed(true,'بنعيد الاتصال بالمحل. سلتك محفوظة.')
-   delay=5000
+   if(!open||Date.now()-lastCheck>16000)setClosed(true,'network')
+   delay=4000
   }finally{
    checking=false
-   alarm=setTimeout(()=>{if(!document.hidden)shop()},delay)
+   $('[data-retryshop]').disabled=false
+   alarm=setTimeout(()=>{if(!document.hidden)shop()},checkAgain?0:delay)
+   checkAgain=false
   }
  }
  cart.addEventListener('input',e=>{
@@ -282,11 +302,12 @@ const Checkout=(()=>{
   if('history'in d){historyList();refresh()}
   if(d.order)receipt(d.order)
   if('refresh'in d)receipt(viewing)
-  if('retryshop'in d){shop();refresh()}
+  if('retryshop'in d){shop(true);refresh()}
  })
  addEventListener('storage',e=>{
   if(e.key===keyName){history=read(keyName,[]);updateBadge();if(cart.open&&history.some(x=>x.key===viewing))receipt(viewing,true)}
-  if(e.key==='mama-order-1'&&!sending&&!closedPage){orders=restore();$('#count').textContent=orders.reduce((s,i)=>s+i.qty,0);if(cart.open&&['cart','review'].includes(viewing))showCart()}
+  if(e.key==='mama-shift-notice')shop(true)
+  if(e.key==='mama-order-1'&&!sending&&menuVersion>=0){orders=restore();$('#count').textContent=orders.reduce((s,i)=>s+i.qty,0);if(cart.open&&['cart','review'].includes(viewing))showCart()}
  })
  updateBadge()
  if(!demo){

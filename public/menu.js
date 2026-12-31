@@ -49,7 +49,9 @@ function applyCatalog(snapshot){
  fries.splice(0,fries.length,...visible.filter(p=>p.type==='fries'))
  allItems.splice(0,allItems.length,...visible,...(burgers.length?[custom]:[]))
 }
-applyCatalog(typeof activeCatalog==='undefined'?null:activeCatalog)
+// Wait for the shop response before displaying products or restoring a saved cart.
+applyCatalog(typeof location!=='undefined'&&location.protocol!=='file:'?{revision:-1,products:[]}:
+ typeof activeCatalog==='undefined'?null:activeCatalog)
 const findItem = id=>allItems.find(i=>i.id===id)
 const imgSrc = id=>{
  const key=findItem(id)?.image||(id==='sauce'?'mama':id==='custom'?'hero':id)
