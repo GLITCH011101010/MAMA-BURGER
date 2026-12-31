@@ -66,6 +66,19 @@
 .gateLogo{display:block;width:min(54vw,222px,28svh);margin-bottom:clamp(86px,13.5svh,114px)}
 .gateSign{position:relative;width:min(100%,432px);background:var(--sign);border:3px solid var(--rim);border-radius:32px;box-shadow:0 6px 0 var(--rim);padding:47px clamp(16px,5.8vw,36px) 28px}
 .gateArt{position:absolute;left:50%;bottom:calc(100% - 39px);width:clamp(160px,26svh,198px);transform:translateX(-50%)}
+.gateArt{overflow:visible;pointer-events:none;--sleep-cycle:4s}
+.gateBreath{transform-origin:108px 120px;animation:gateBreathe var(--sleep-cycle) cubic-bezier(.42,0,.45,1) -2.8s infinite}
+.gateZ{transform-box:fill-box;transform-origin:center;animation:gateSnore var(--sleep-cycle) linear -.52s infinite}
+.gateZ:first-child{animation-delay:-1.54s}
+@keyframes gateBreathe{
+ 0%,100%{transform:scale(1)}
+ 43%{transform:scale(1.012,1.052)}
+}
+@keyframes gateSnore{
+ 0%{transform:translate(-2px,5px) rotate(5deg) scale(.55);opacity:0}
+ 13%,40%{opacity:1}
+ 64%,100%{transform:translate(33px,-43px) rotate(-9deg) scale(1.5);opacity:0}
+}
 #gateTitle{font-size:clamp(1.95rem,8vw,2.65rem);line-height:1.28;text-wrap:balance}
 #gateMessage{font-size:.94rem;font-weight:450;margin:8px auto 2px;line-height:1.75;color:var(--dim);max-width:315px;text-wrap:balance}
 .gateActions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:1.4rem}
